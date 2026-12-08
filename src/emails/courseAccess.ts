@@ -33,7 +33,7 @@ const BODY = `
 <tr><td class="paper px" style="background:#ffffff;padding:26px 44px 0 44px;">
 <table role="presentation" class="box" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#faf7f1;border:1px solid #ddd5c8;border-radius:6px;">
 <tbody><tr><td class="pxi" style="padding:26px 28px 28px 28px;">
-<p class="muted" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b5540;">Tu curso &nbsp;◆&nbsp; [Nº] módulos</p>
+<p class="muted" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6b5540;">Tu curso[Módulos]</p>
 <p class="h2 ink" style="margin:0 0 22px 0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.2;color:#2a1a0a;">[Curso]</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tbody><tr><td align="center" bgcolor="#b5821a" style="border-radius:6px;">
 <a class="btn" href="[URL_CURSO]" target="_blank" style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#ffffff;text-decoration:none;padding:15px 30px;border-radius:6px;">Empezar ahora →</a>
@@ -63,7 +63,7 @@ const BODY = `
 
 <tr><td class="paper px" style="background:#ffffff;padding:22px 44px 34px 44px;border-radius:0 0 6px 6px;">
 <p class="muted" style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;color:#6b5540;">El comercio, desde dentro.</p>
-<p class="legal" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#7d6f5e;"><a href="https://latrastienda.es" target="_blank" class="gold" style="color:#b5821a;text-decoration:none;">latrastienda.es</a> &nbsp;◆&nbsp; <a href="mailto:latrastienda.retail@gmail.com" class="gold" style="color:#b5821a;text-decoration:none;">latrastienda.retail@gmail.com</a><br>Puedes <a href="[URL_BAJA]" target="_blank" class="legal" style="color:#7d6f5e;text-decoration:underline;">darte de baja de los avisos del campus</a> cuando quieras.</p>
+<p class="legal" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#7d6f5e;"><a href="https://latrastiendaretail.es" target="_blank" class="gold" style="color:#b5821a;text-decoration:none;">latrastiendaretail.es</a> &nbsp;◆&nbsp; <a href="mailto:latrastienda.retail@gmail.com" class="gold" style="color:#b5821a;text-decoration:none;">latrastienda.retail@gmail.com</a><br>Puedes <a href="[URL_BAJA]" target="_blank" class="legal" style="color:#7d6f5e;text-decoration:underline;">darte de baja de los avisos del campus</a> cuando quieras.</p>
 </td></tr>
 `
 
@@ -91,7 +91,10 @@ export function renderCourseAccessEmail(v: CourseAccessVars): { subject: string;
   const html = fill(head + BODY + footer + CLOSE, {
     Nombre: esc(v.firstName || 'de nuevo'),
     Curso: esc(v.courseTitle),
-    'Nº': String(v.moduleCount),
+    'Módulos':
+      v.moduleCount > 0
+        ? ` &nbsp;◆&nbsp; ${v.moduleCount} ${v.moduleCount === 1 ? 'módulo' : 'módulos'}`
+        : '',
     URL_CURSO: esc(v.courseUrl),
     Importe: esc(v.amount),
     Fecha: esc(v.date),

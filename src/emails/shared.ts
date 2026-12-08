@@ -84,13 +84,13 @@ export function legalFooter(opts: {
   const e = LEGAL_ENTITY
   return `<tr><td class="px" style="padding:24px 44px 0 44px;">
 <p class="legal" style="margin:0 0 10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#8a7b68;">Información básica de protección de datos</p>
-<p class="legal" ${LEGAL_P}><strong>Responsable:</strong> ${esc(e.name)}, NIF ${esc(e.taxId)}, domicilio en ${esc(e.address)}. Contacto: <a href="mailto:${e.privacyEmail}" ${LEGAL_A}>${e.privacyEmail}</a>.</p>
+<p class="legal" ${LEGAL_P}><strong>Responsable:</strong> ${esc(e.name)}, NIF ${esc(e.taxId)}. Contacto: <a href="mailto:${e.privacyEmail}" ${LEGAL_A}>${e.privacyEmail}</a>.</p>
 <p class="legal" ${LEGAL_P}><strong>Finalidad:</strong> ${opts.finalidad}</p>
 <p class="legal" ${LEGAL_P}><strong>Legitimación:</strong> ${opts.legitimacion}</p>
 <p class="legal" ${LEGAL_P}><strong>Conservación:</strong> ${opts.conservacion}</p>
 <p class="legal" ${LEGAL_P}><strong>Destinatarios:</strong> ${opts.destinatarios}</p>
 <p class="legal" ${LEGAL_P}><strong>Derechos:</strong> puedes ejercer los derechos de acceso, rectificación, supresión, oposición, portabilidad y limitación del tratamiento escribiendo a <a href="mailto:${e.privacyEmail}" ${LEGAL_A}>${e.privacyEmail}</a>, indicando el derecho que ejerces. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD, <a href="https://www.aepd.es" target="_blank" ${LEGAL_A}>www.aepd.es</a>).</p>
-<p class="legal" style="margin:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.65;color:#8a7b68;"><strong>Información adicional:</strong> política de privacidad completa en <a href="${e.privacyUrl}" target="_blank" ${LEGAL_A}>latrastienda.es/privacidad</a>.</p>
+<p class="legal" style="margin:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.65;color:#8a7b68;"><strong>Información adicional:</strong> política de privacidad completa en <a href="${e.privacyUrl}" target="_blank" ${LEGAL_A}>latrastiendaretail.es/privacidad</a>.</p>
 <p class="legal" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:1.65;color:#8a7b68;">Correo automático, no respondas aquí. Para cualquier duda escribe a <a href="mailto:${e.supportEmail}" ${LEGAL_A}>${e.supportEmail}</a>.</p>
 </td></tr>`
 }

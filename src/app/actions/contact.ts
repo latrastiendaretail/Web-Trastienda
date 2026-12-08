@@ -54,7 +54,7 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
     replyTo: email,
     subject: `Contacto web — ${name} (${audience})`,
     text: [
-      `Nuevo mensaje desde el formulario de contacto de latrastienda.es`,
+      `Nuevo mensaje desde el formulario de contacto de latrastiendaretail.es`,
       '',
       `Nombre:  ${name}`,
       `Email:   ${email}`,

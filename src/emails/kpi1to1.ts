@@ -60,7 +60,7 @@ Código <strong class="gold" style="color:#b5821a;letter-spacing:0.06em;">[CODIG
 
 <tr><td class="paper px" style="background:#ffffff;padding:22px 44px 34px 44px;border-radius:0 0 6px 6px;">
 <p class="muted" style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;color:#6b5540;">El comercio, desde dentro.</p>
-<p class="legal" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#7d6f5e;"><a href="https://latrastienda.es" target="_blank" class="gold" style="color:#b5821a;text-decoration:none;">latrastienda.es</a> &nbsp;◆&nbsp; <a href="mailto:latrastienda.retail@gmail.com" class="gold" style="color:#b5821a;text-decoration:none;">latrastienda.retail@gmail.com</a><br>Puedes <a href="[URL_BAJA]" target="_blank" class="legal" style="color:#7d6f5e;text-decoration:underline;">darte de baja de estos avisos</a> cuando quieras.</p>
+<p class="legal" style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#7d6f5e;"><a href="https://latrastiendaretail.es" target="_blank" class="gold" style="color:#b5821a;text-decoration:none;">latrastiendaretail.es</a> &nbsp;◆&nbsp; <a href="mailto:latrastienda.retail@gmail.com" class="gold" style="color:#b5821a;text-decoration:none;">latrastienda.retail@gmail.com</a><br>Puedes <a href="[URL_BAJA]" target="_blank" class="legal" style="color:#7d6f5e;text-decoration:underline;">darte de baja de estos avisos</a> cuando quieras.</p>
 </td></tr>
 `
 
