@@ -51,11 +51,11 @@ export async function createCheckoutSession(
 
   const { data: course } = await supabase
     .from('courses')
-    .select('id, title, slug, price_cents, stripe_price_id')
+    .select('id, title, slug, status, price_cents, stripe_price_id')
     .eq('id', courseId)
     .single()
 
-  if (course?.price_cents == null || !course.stripe_price_id) {
+  if (course?.status !== 'published' || course.price_cents == null || !course.stripe_price_id) {
     throw new Error('Este curso no está disponible para compra')
   }
 
@@ -101,11 +101,11 @@ export async function createEmbeddedCheckoutSession(
 
   const { data: course } = await supabase
     .from('courses')
-    .select('id, title, slug, price_cents, stripe_price_id')
+    .select('id, title, slug, status, price_cents, stripe_price_id')
     .eq('id', courseId)
     .single()
 
-  if (course?.price_cents == null || !course.stripe_price_id) {
+  if (course?.status !== 'published' || course.price_cents == null || !course.stripe_price_id) {
     throw new Error('Este curso no está disponible para compra')
   }
 
@@ -146,12 +146,12 @@ export async function enrollFree(courseId: string): Promise<never> {
 
   const { data: course } = await supabase
     .from('courses')
-    .select('id, title, slug, price_cents')
+    .select('id, title, slug, status, price_cents')
     .eq('id', courseId)
     .single()
 
-  if (!course || course.price_cents !== 0) {
-    throw new Error('Este curso no es gratuito')
+  if (course?.status !== 'published' || course.price_cents !== 0) {
+    throw new Error('Este curso no está disponible')
   }
 
   // Already enrolled → go directly

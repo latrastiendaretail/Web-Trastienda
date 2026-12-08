@@ -5,6 +5,18 @@ import { useAuth } from '@clerk/nextjs'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect, Suspense } from 'react'
 import Image from 'next/image'
+import { safeRedirectPath } from '@/lib/safe-redirect'
+
+const TEMAS = [
+  'KPIs de tienda',
+  'Liderazgo en el punto de venta',
+  'Formación para managers',
+  'Rutinas y hábitos',
+  'Desarrollo de talento',
+  'Empleabilidad',
+]
+
+const LABEL = 'block font-mono text-[10px] text-cuero uppercase tracking-[0.1em] mb-2'
 
 function LoginForm() {
   const { isLoaded, signIn, setActive } = useSignIn()
@@ -19,7 +31,10 @@ function LoginForm() {
   const [googleLoading, setGoogleLoading] = useState(false)
 
   // After login, go back to where the user was trying to go
-  const redirectUrl = searchParams.get('redirect_url') ?? '/campus'
+  const redirectUrl =
+    typeof window === 'undefined'
+      ? '/campus'
+      : safeRedirectPath(searchParams.get('redirect_url'), window.location.origin)
 
   useEffect(() => {
     if (isSignedIn) router.replace(redirectUrl)
@@ -65,20 +80,13 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-sm">
-      <div className="mb-8">
-        <h1 className="font-display text-[2rem] font-medium text-tinta leading-[1.1] tracking-[-0.02em] mb-2">
-          Acceder
-        </h1>
-        <p className="font-sans text-[16px] text-tinta/70">
-          Introduce tus credenciales para entrar al campus.
-        </p>
-      </div>
+      <h2 className="font-display text-2xl font-medium text-tinta mb-6">Entra a tu campus</h2>
 
       <button
         type="button"
         onClick={handleGoogleLogin}
         disabled={googleLoading || loading || !isLoaded}
-        className="w-full flex items-center justify-center gap-3 font-sans text-[16px] font-medium text-tinta border border-tinta/30 py-4 hover:border-tinta transition-colors duration-200 cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed mb-6"
+        className="w-full flex items-center justify-center gap-3 font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-tinta border border-tinta hover:bg-tinta hover:text-papel transition-colors duration-200 cursor-pointer min-h-[48px] disabled:opacity-50 disabled:cursor-not-allowed mb-6"
       >
         <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden>
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -97,10 +105,7 @@ function LoginForm() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label
-            htmlFor="email"
-            className="block font-sans text-[15px] font-medium text-tinta mb-2"
-          >
+          <label htmlFor="email" className={LABEL}>
             Email
           </label>
           <input
@@ -117,10 +122,7 @@ function LoginForm() {
         </div>
 
         <div>
-          <label
-            htmlFor="password"
-            className="block font-sans text-[15px] font-medium text-tinta mb-2"
-          >
+          <label htmlFor="password" className={LABEL}>
             Contraseña
           </label>
           <input
@@ -144,9 +146,10 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading || !isLoaded}
-          className="w-full font-sans text-[16px] font-medium text-papel bg-tinta py-4 hover:bg-acento hover:text-tinta transition-colors duration-200 cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="group w-full inline-flex items-center justify-center gap-2 font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-tinta bg-acento hover:bg-tinta hover:text-papel transition-colors duration-200 cursor-pointer min-h-[48px] disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? 'Accediendo...' : 'Acceder al Campus'}
+          {loading ? 'Entrando…' : 'Entrar al campus'}
+          <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
         </button>
       </form>
 
@@ -167,13 +170,60 @@ function LoginForm() {
 
 export default function CampusLoginPage() {
   return (
-    <main className="min-h-screen bg-papel flex flex-col items-center justify-center px-6 py-12">
-      <a href="/" className="block mb-10" aria-label="La Trastienda">
-        <Image src="/images/Logos/imagotipov2.svg" alt="La Trastienda" width={130} height={44} className="object-contain" priority />
-      </a>
-      <Suspense>
-        <LoginForm />
-      </Suspense>
+    <main className="min-h-screen bg-papel flex flex-col overflow-hidden">
+      <header className="flex">
+        <a href="/" className="flex items-center bg-tinta px-8 md:px-14 h-20" aria-label="La Trastienda">
+          <Image src="/images/Logos/imagotipov2.svg" alt="La Trastienda" width={120} height={44} className="brightness-0 invert" priority />
+        </a>
+      </header>
+
+      <div className="relative flex-1 grid items-center gap-12 px-6 md:px-14 py-12 lg:grid-cols-[1.2fr_minmax(0,24rem)] lg:gap-20">
+        <div
+          aria-hidden
+          className="pointer-events-none select-none absolute left-[-1%] bottom-[-0.12em] font-display font-medium leading-none text-tinta/[0.04]"
+          style={{ fontSize: 'clamp(8rem, 19vw, 18rem)', letterSpacing: '-0.04em' }}
+        >
+          CAMPUS
+        </div>
+
+        <div className="relative">
+          <div className="anim-hero-1 flex items-center gap-4 mb-6">
+            <div className="h-px w-10 bg-acento anim-line" />
+            <span className="font-mono text-[9px] text-cuero uppercase tracking-[0.18em]">Campus de formación</span>
+          </div>
+          <h1
+            className="anim-hero-2 font-display font-medium text-tinta tracking-[-0.025em] leading-[1.05]"
+            style={{ fontSize: 'clamp(2.6rem, 6vw, 5.5rem)' }}
+          >
+            El comercio,{' '}
+            <span className="relative inline-block">
+              <em className="italic text-acento">desde dentro.</em>
+              <span aria-hidden className="absolute inset-x-0 bottom-1 h-px bg-acento/30 anim-line" />
+            </span>
+          </h1>
+        </div>
+
+        <div className="anim-hero-3 relative w-full max-w-sm justify-self-center lg:justify-self-end">
+          <Suspense>
+            <LoginForm />
+          </Suspense>
+        </div>
+      </div>
+
+      <div className="border-t border-lino py-3 overflow-hidden" aria-hidden>
+        <div className="flex whitespace-nowrap anim-marquee">
+          {[0, 1, 2, 3].map((n) => (
+            <div key={n} className="flex items-center shrink-0">
+              {TEMAS.map((tema) => (
+                <span key={tema} className="font-mono text-[9px] text-cuero uppercase tracking-[0.14em]">
+                  <span className="px-7">{tema}</span>
+                  <span className="text-acento">·</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
     </main>
   )
 }
