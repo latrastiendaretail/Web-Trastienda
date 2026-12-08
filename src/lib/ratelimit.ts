@@ -1,6 +1,7 @@
 import { Ratelimit } from '@upstash/ratelimit'
 import { Redis } from '@upstash/redis'
 import { env } from '@/lib/env'
+import { createMemoryLimit } from '@/lib/memory-limit'
 
 // Redis compartido vía integración Upstash (Vercel Marketplace).
 // La integración usa el prefijo KV_ (no UPSTASH_), así que Redis.fromEnv()
@@ -10,33 +11,34 @@ const redis = new Redis({
   token: env('KV_REST_API_TOKEN')!,
 })
 
-// Sliding window: cuota real compartida entre todas las instancias
-// serverless (sustituye el Map en memoria, inefectivo en Vercel).
-export const contactRatelimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(3, '1 h'),
-  prefix: 'ratelimit:contact',
-  analytics: true,
-})
+// Sliding window: cuota compartida entre todas las instancias serverless,
+// con un respaldo en memoria por si Redis no responde.
+function createLimiter(max: number, prefix: string) {
+  return {
+    remote: new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(max, '1 h'),
+      prefix,
+      analytics: true,
+    }),
+    local: createMemoryLimit(max, 60 * 60 * 1000),
+  }
+}
 
-export const leadsRatelimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(5, '1 h'),
-  prefix: 'ratelimit:leads',
-  analytics: true,
-})
+export const contactRatelimit = createLimiter(3, 'ratelimit:contact')
+export const leadsRatelimit = createLimiter(5, 'ratelimit:leads')
 
 /**
- * Comprueba el límite. Si Redis no responde (base borrada, red, credenciales), deja
- * pasar la petición en vez de romper el formulario: el honeypot y las validaciones
- * siguen protegiendo, y el fallo queda en los logs.
+ * Comprueba el límite. Si Redis no responde (base borrada, red, credenciales), usa
+ * el contador en memoria en vez de romper el formulario o dejarlo sin límite.
  */
-export async function withinLimit(limiter: Ratelimit, key: string): Promise<boolean> {
+export async function withinLimit(limiter: ReturnType<typeof createLimiter>, key: string): Promise<boolean> {
   try {
-    const { success } = await limiter.limit(key)
-    return success
+    const { success, reason } = await limiter.remote.limit(key)
+    // Si Redis tarda demasiado, la librería aprueba sin contar
+    return reason === 'timeout' ? limiter.local(key) : success
   } catch (err) {
-    console.error('[ratelimit] Redis no disponible, se permite la petición', err)
-    return true
+    console.error('[ratelimit] Redis no disponible, límite en memoria', err)
+    return limiter.local(key)
   }
 }
