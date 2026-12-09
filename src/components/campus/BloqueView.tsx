@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { createServiceClient } from '@/lib/supabase/service'
 import VideoPlayer from '@/components/campus/VideoPlayer'
@@ -53,11 +54,28 @@ export default async function BloqueView({ slug, modulo, userId, previewToken }:
   const KpiTool = getKpiTool(moduleData.tool_key)
 
   let pdfSignedUrl: string | null = null
+  let pdfDownloadUrl: string | null = null
+  let pdfCoverUrl: string | null = null
+  let pdfBackPages: string[] = []
   if (moduleData.pdf_url) {
-    const { data: signed } = await supabase.storage
-      .from('campus-resources')
-      .createSignedUrl(moduleData.pdf_url, 60 * 10)
-    pdfSignedUrl = signed?.signedUrl ?? null
+    const bucket = supabase.storage.from('campus-resources')
+    const pdfName = moduleData.pdf_url.split('/').pop() ?? 'manual.pdf'
+    // La portada vive junto al PDF (misma carpeta, cover.webp); si no existe, la tarjeta sale sin miniatura.
+    const dir = moduleData.pdf_url.includes('/') ? moduleData.pdf_url.slice(0, moduleData.pdf_url.lastIndexOf('/')) : null
+    // Páginas 2 y 3 (page-2.webp, page-3.webp) asoman detrás de la portada para sugerir un manual de varias páginas.
+    const signImage = (file: string) =>
+      dir ? bucket.createSignedUrl(`${dir}/${file}`, 60 * 60) : Promise.resolve({ data: null })
+    const [read, download, cover, page2, page3] = await Promise.all([
+      bucket.createSignedUrl(moduleData.pdf_url, 60 * 10),
+      bucket.createSignedUrl(moduleData.pdf_url, 60 * 10, { download: pdfName }),
+      signImage('cover.webp'),
+      signImage('page-2.webp'),
+      signImage('page-3.webp'),
+    ])
+    pdfSignedUrl = read.data?.signedUrl ?? null
+    pdfDownloadUrl = download.data?.signedUrl ?? null
+    pdfCoverUrl = cover.data?.signedUrl ?? null
+    pdfBackPages = [page3.data?.signedUrl, page2.data?.signedUrl].filter((u): u is string => !!u)
   }
 
   // moduleData.slides: array jsonb. Cada elemento es un path de imagen (string,
@@ -244,18 +262,67 @@ export default async function BloqueView({ slug, modulo, userId, previewToken }:
           </h2>
           <div className="space-y-5">
             {pdfSignedUrl && (
-              <a
-                href={pdfSignedUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between gap-4 border border-lino bg-blanco px-6 py-5 hover:border-tinta/40 transition-colors duration-200"
-              >
-                <span>
-                  <span className="block font-sans text-[16px] font-medium text-tinta">Manual del capítulo</span>
-                  <span className="block font-sans text-[14px] text-tinta/60">PDF para descargar</span>
-                </span>
-                <span className="font-sans text-[15px] font-medium text-tinta shrink-0">Descargar</span>
-              </a>
+              <div className="group bg-tinta text-papel grid gap-6 sm:gap-12 p-6 sm:p-8 sm:grid-cols-[168px_1fr] items-center">
+                {pdfCoverUrl && (
+                  <div className="relative mx-auto sm:mx-0 w-[148px] sm:w-full aspect-[612/792]">
+                    {/* Páginas de atrás: de la última a la segunda. Al pasar el ratón por el bloque se abren en abanico. */}
+                    {pdfBackPages.map((url, i) => {
+                      const depth = pdfBackPages.length - i // 2 = la más alejada
+                      const rest = depth === 2 ? 'translate-x-2 -translate-y-0.5 rotate-[3deg]' : 'translate-x-1 translate-y-0 rotate-[1.5deg]'
+                      const open = depth === 2 ? 'group-hover:translate-x-5 group-hover:-translate-y-1 group-hover:rotate-[5.5deg]' : 'group-hover:translate-x-2.5 group-hover:-translate-y-0.5 group-hover:rotate-[3deg]'
+                      return (
+                        <div
+                          key={url}
+                          aria-hidden
+                          className={`absolute inset-0 origin-bottom-left bg-papel shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out ${rest} ${open}`}
+                        >
+                          <Image src={url} alt="" fill sizes="168px" className="object-cover" unoptimized />
+                        </div>
+                      )
+                    })}
+                    <div className="absolute inset-0 bg-papel shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out group-hover:-translate-x-1 group-hover:translate-y-0.5">
+                      <Image
+                        src={pdfCoverUrl}
+                        alt={`Portada del manual: ${moduleData.title}`}
+                        fill
+                        sizes="168px"
+                        className="object-cover"
+                        unoptimized
+                      />
+                    </div>
+                  </div>
+                )}
+                <div className={pdfCoverUrl ? '' : 'sm:col-span-2'}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="h-px w-8 bg-acento" />
+                    <span className="font-mono text-[10px] text-papel/60 uppercase tracking-[0.16em]">Manual en PDF</span>
+                  </div>
+                  <h3 className="font-display text-[clamp(1.5rem,3vw,2rem)] font-medium leading-[1.1] tracking-[-0.01em] mb-3">
+                    {moduleData.title}
+                  </h3>
+                  <p className="font-sans text-[15px] text-papel/70 leading-relaxed max-w-[52ch] mb-6">
+                    La teoría del capítulo, un ejemplo de lectura y un caso práctico para llevar a tu tienda. Léelo aquí o guárdalo para imprimirlo.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <a
+                      href={pdfSignedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-tinta bg-acento hover:bg-papel transition-colors duration-200 min-h-[48px] px-7"
+                    >
+                      Leer el manual
+                    </a>
+                    {pdfDownloadUrl && (
+                      <a
+                        href={pdfDownloadUrl}
+                        className="inline-flex items-center justify-center font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-papel border border-papel/30 hover:border-papel transition-colors duration-200 min-h-[48px] px-7"
+                      >
+                        Descargar PDF
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
             )}
             {KpiTool && <KpiTool />}
           </div>
