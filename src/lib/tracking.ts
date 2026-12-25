@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-export type LeadForm = 'consultoria' | 'contacto' | 'lista_espera'
+export type LeadForm = 'consultoria' | 'diagnostico' | 'contacto' | 'lista_espera'
 
 /** Avisa a Google de un formulario enviado. Sin consentimiento no hace nada. */
 export function trackLead(form: LeadForm): void {
