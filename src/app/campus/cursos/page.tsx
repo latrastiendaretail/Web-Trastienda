@@ -1,7 +1,14 @@
+import type { Metadata } from 'next'
 import { auth } from '@clerk/nextjs/server'
 import { createServerClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import CourseCard from '@/components/campus/CourseCard'
+
+export const metadata: Metadata = {
+  title: 'Cursos de retail online',
+  description: 'Cursos online para trabajar y crecer en retail: KPIs de tienda, primeros pasos en el sector y preparación para puestos de manager.',
+  alternates: { canonical: '/campus/cursos' },
+}
 
 interface Props {
   searchParams: Promise<{ categoria?: string }>

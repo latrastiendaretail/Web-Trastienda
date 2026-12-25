@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { markLessonComplete, markModuleComplete } from '@/app/actions/progress'
-import { getConsent, setConsent, CONSENT_EVENT } from '@/lib/consent'
+import { hasVideoConsent, grantVideoConsent, CONSENT_EVENT } from '@/lib/consent'
 import { loadYTApi, type YTPlayer } from '@/lib/youtube'
 import type { VideoPopup } from '@/components/campus/kpis/popups'
 
@@ -40,7 +40,7 @@ export default function VideoPlayer({ videoId, lessonId, moduleId, initialComple
 
   // Track consent — sync with banner changes
   useEffect(() => {
-    function sync() { setConsentGiven(getConsent() === 'all') }
+    function sync() { setConsentGiven(hasVideoConsent()) }
     sync()
     window.addEventListener(CONSENT_EVENT, sync)
     window.addEventListener('storage', sync)
@@ -101,7 +101,7 @@ export default function VideoPlayer({ videoId, lessonId, moduleId, initialComple
         </p>
         <button
           onClick={() => {
-            setConsent('all')
+            grantVideoConsent()
             setConsentGiven(true)
           }}
           className="font-sans text-[15px] font-medium text-tinta bg-acento hover:bg-acento-soft transition-colors duration-200 px-6 min-h-[44px] cursor-pointer"

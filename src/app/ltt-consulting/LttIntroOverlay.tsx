@@ -6,6 +6,13 @@ const LETTERS = ['L', 'A', 'T', 'R', 'A', 'S', 'T', 'I', 'E', 'N', 'D', 'A']
 // indices 0→L, 2→T, 6→T are kept (data-keep); the rest collapse
 const KEEP = new Set([0, 2, 6])
 
+/**
+ * La intro solo se ve al llegar desde dentro de la web. Quien entra directo (anuncio,
+ * buscador, enlace) ve la página al momento: este script la oculta antes del primer pintado.
+ */
+const SKIP_STYLE_ID = 'ltt-skip-intro'
+const SKIP_SCRIPT = `if(document.referrer.indexOf(location.origin+'/')!==0){var s=document.createElement('style');s.id='${SKIP_STYLE_ID}';s.textContent='.ltt-intro-stage{display:none!important}';document.head.appendChild(s)}`
+
 interface Props { onComplete: () => void }
 
 export default function LttIntroOverlay({ onComplete }: Props) {
@@ -14,6 +21,10 @@ export default function LttIntroOverlay({ onComplete }: Props) {
   const letterRefs = useRef<(HTMLSpanElement | null)[]>(Array(12).fill(null))
 
   useEffect(() => {
+    if (document.getElementById(SKIP_STYLE_ID)) {
+      onComplete()
+      return
+    }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const timers: ReturnType<typeof setTimeout>[] = []
     const lockup = lockupRef.current
@@ -59,6 +70,7 @@ export default function LttIntroOverlay({ onComplete }: Props) {
 
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: SKIP_SCRIPT }} />
       <style>{`
         .ltt-intro-stage {
           position: fixed;

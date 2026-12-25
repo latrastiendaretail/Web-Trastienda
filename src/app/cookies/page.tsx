@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import LegalLayout from '@/components/legal/LegalLayout'
+import ManageCookiesButton from '@/components/ManageCookiesButton'
 
 export const metadata: Metadata = {
   title: 'Política de Cookies — La Trastienda',
@@ -29,7 +30,7 @@ const Li = ({ children }: { children: React.ReactNode }) => (
 
 export default function CookiesPage() {
   return (
-    <LegalLayout title="Política de Cookies" lastUpdated="Mayo 2026">
+    <LegalLayout title="Política de Cookies" lastUpdated="Diciembre 2026">
 
       <Section title="1. ¿Qué son las cookies?">
         <P>
@@ -75,6 +76,30 @@ export default function CookiesPage() {
                   'Se establecen al reproducir vídeos formativos integrados. Google puede usarlas para personalización y estadísticas de vídeo.',
                   'Variable (Google)',
                 ],
+                [
+                  '_ga, _ga_* (Google Analytics)',
+                  'Análisis (con tu consentimiento)',
+                  'Estadísticas de uso de la web: páginas visitadas y formularios enviados.',
+                  'Hasta 2 años',
+                ],
+                [
+                  'PostHog',
+                  'Análisis (con tu consentimiento)',
+                  'Estadísticas de uso de la web y del Campus.',
+                  '1 año',
+                ],
+                [
+                  '_gcl_* (Google Ads)',
+                  'Publicidad (con tu consentimiento)',
+                  'Saber si una visita que llega desde un anuncio acaba en contacto, y mostrarte anuncios de La Trastienda en otras webs.',
+                  '90 días',
+                ],
+                [
+                  'LinkedIn Insight Tag',
+                  'Publicidad (con tu consentimiento)',
+                  'Medir nuestros anuncios en LinkedIn y mostrártelos en esa red.',
+                  'Variable (LinkedIn)',
+                ],
               ].map((row) => (
                 <tr key={row[0]} className="hover:bg-tinta/[0.02] transition-colors align-top">
                   {row.map((cell, i) => (
@@ -94,6 +119,11 @@ export default function CookiesPage() {
           Las cookies técnicas marcadas como «Necesarias» no requieren tu consentimiento ya que son
           imprescindibles para la prestación del servicio que has solicitado (Campus digital). No se
           utilizan con fines publicitarios ni de seguimiento entre sitios.
+        </P>
+        <P>
+          Las de análisis y publicidad no se instalan hasta que las aceptas, y puedes aceptar unas y
+          rechazar otras. Para cambiar tu decisión en cualquier momento:{' '}
+          <ManageCookiesButton className="text-acento hover:underline" />.
         </P>
       </Section>
 

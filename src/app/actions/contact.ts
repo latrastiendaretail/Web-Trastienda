@@ -1,8 +1,10 @@
 'use server'
 
 import { headers } from 'next/headers'
-import { Resend } from 'resend'
 import { contactRatelimit, withinLimit } from '@/lib/ratelimit'
+import { getResend, MAIL_FROM } from '@/lib/email'
+import { env } from '@/lib/env'
+import { createServiceClient } from '@/lib/supabase/service'
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254
@@ -27,6 +29,9 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   const name    = oneLine((formData.get('name') as string | null) ?? '').slice(0, 100)
   const email   = ((formData.get('email') as string | null)?.trim().toLowerCase() ?? '').slice(0, 254)
   const message = ((formData.get('message') as string | null)?.trim() ?? '').slice(0, 5000)
+  const phone    = oneLine((formData.get('phone') as string | null) ?? '').slice(0, 30)
+  const stores   = oneLine((formData.get('stores') as string | null) ?? '').slice(0, 30)
+  const campaign = oneLine((formData.get('campaign') as string | null) ?? '').slice(0, 200)
   const audienceRaw = oneLine((formData.get('audience') as string | null) ?? '')
 
   const ALLOWED_AUDIENCES = [
@@ -42,35 +47,77 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   if (!message)               return { success: false, error: 'El mensaje es obligatorio' }
   if (message.length < 5)     return { success: false, error: 'El mensaje es demasiado corto' }
 
-  if (!process.env.RESEND_API_KEY || !process.env.CONTACT_EMAIL_TO) {
-    console.error('submitContact: falta RESEND_API_KEY o CONTACT_EMAIL_TO en las variables de entorno')
-    return { success: false, error: 'El formulario no está disponible ahora mismo. Escríbenos a latrastienda.retail@gmail.com' }
-  }
+  const data = { name, email, phone, stores, audience, message, campaign }
+  // Dos vías independientes: basta con que una funcione para no perder el contacto
+  const [saved, sent] = await Promise.all([saveMessage(data), sendNotice(data)])
 
-  const resend = new Resend(process.env.RESEND_API_KEY)
-  const { error } = await resend.emails.send({
-    from: 'Web La Trastienda <onboarding@resend.dev>',
-    to: [process.env.CONTACT_EMAIL_TO],
-    replyTo: email,
-    subject: `Contacto web — ${name} (${audience})`,
-    text: [
-      `Nuevo mensaje desde el formulario de contacto de latrastiendaretail.es`,
-      '',
-      `Nombre:  ${name}`,
-      `Email:   ${email}`,
-      `Perfil:  ${audience}`,
-      '',
-      `Mensaje:`,
-      message,
-      '',
-      `Fecha: ${new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}`,
-    ].join('\n'),
-  })
-
-  if (error) {
-    console.error('submitContact: Resend error', error)
+  if (!saved && !sent) {
     return { success: false, error: 'No se pudo enviar el mensaje. Inténtalo de nuevo o escríbenos a latrastienda.retail@gmail.com' }
   }
 
   return { success: true }
+}
+
+type ContactData = {
+  name: string
+  email: string
+  phone: string
+  stores: string
+  audience: string
+  message: string
+  campaign: string
+}
+
+async function saveMessage(d: ContactData): Promise<boolean> {
+  try {
+    const { error } = await createServiceClient().from('contact_messages').insert({
+      ...d,
+      phone: d.phone || null,
+      stores: d.stores || null,
+      campaign: d.campaign || null,
+    })
+    if (error) console.error('submitContact: no se guardó el mensaje', error.code, error.message)
+    return !error
+  } catch (e) {
+    console.error('submitContact: no se guardó el mensaje', e)
+    return false
+  }
+}
+
+async function sendNotice(d: ContactData): Promise<boolean> {
+  const resend = getResend()
+  const to = env('CONTACT_EMAIL_TO')
+  if (!resend || !to) {
+    console.error('submitContact: falta RESEND_API_KEY o CONTACT_EMAIL_TO en las variables de entorno')
+    return false
+  }
+
+  try {
+    const { error } = await resend.emails.send({
+      from: MAIL_FROM,
+      to: [to],
+      replyTo: d.email,
+      subject: `Contacto web — ${d.name} (${d.audience})`,
+      text: [
+        'Nuevo mensaje desde el formulario de contacto de latrastiendaretail.es',
+        '',
+        `Nombre:   ${d.name}`,
+        `Email:    ${d.email}`,
+        ...(d.phone ? [`Teléfono: ${d.phone}`] : []),
+        `Perfil:   ${d.audience}`,
+        ...(d.stores ? [`Tiendas:  ${d.stores}`] : []),
+        ...(d.campaign ? [`Campaña:  ${d.campaign}`] : []),
+        '',
+        'Mensaje:',
+        d.message,
+        '',
+        `Fecha: ${new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}`,
+      ].join('\n'),
+    })
+    if (error) console.error('submitContact: Resend error', error)
+    return !error
+  } catch (e) {
+    console.error('submitContact: Resend error', e)
+    return false
+  }
 }

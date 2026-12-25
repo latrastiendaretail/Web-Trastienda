@@ -2,16 +2,16 @@
 
 import { useEffect, useState } from 'react'
 import Script from 'next/script'
-import { getMarketingConsent, CONSENT_EVENT } from '@/lib/consent'
+import { hasAdsConsent, CONSENT_EVENT } from '@/lib/consent'
 
 export default function LinkedInInsightTag() {
   const partnerId = process.env.NEXT_PUBLIC_LINKEDIN_PARTNER_ID
   const [consent, setConsent] = useState(false)
 
   useEffect(() => {
-    setConsent(getMarketingConsent())
+    setConsent(hasAdsConsent())
 
-    const handler = () => setConsent(getMarketingConsent())
+    const handler = () => setConsent(hasAdsConsent())
     window.addEventListener(CONSENT_EVENT, handler)
     return () => window.removeEventListener(CONSENT_EVENT, handler)
   }, [])

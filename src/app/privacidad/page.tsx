@@ -74,7 +74,9 @@ export default function PrivacidadPage() {
 
         <SubSection title="Formulario de contacto">
           <ul className="space-y-2">
-            <Li>Nombre y correo electrónico</Li>
+            <Li>Nombre, correo electrónico y, si lo indicas, teléfono</Li>
+            <Li>Número de tiendas, en las solicitudes de diagnóstico de empresas</Li>
+            <Li>Campaña desde la que llegas, si vienes de un anuncio</Li>
             <Li>Tipo de audiencia (Particular, Empresa o Institución)</Li>
             <Li>Contenido del mensaje</Li>
           </ul>
@@ -131,6 +133,8 @@ export default function PrivacidadPage() {
             <tbody className="divide-y divide-lino/40">
               {[
                 ['Atender tu solicitud de contacto', 'Interés legítimo del responsable (art. 6.1.f RGPD)'],
+                ['Avisarte de la apertura de un curso si te apuntas a la lista de espera', 'Consentimiento (art. 6.1.a RGPD). Puedes retirarlo en cualquier momento'],
+                ['Medir el uso de la web y la eficacia de nuestros anuncios', 'Consentimiento, a través del aviso de cookies (art. 6.1.a RGPD)'],
                 ['Gestionar tu acceso al Campus digital', 'Ejecución de una relación contractual/formativa (art. 6.1.b RGPD)'],
                 ['Registrar el progreso formativo', 'Ejecución de la relación formativa (art. 6.1.b RGPD)'],
                 ['Gestionar la compra de cursos, el cobro y la facturación', 'Ejecución de contrato (art. 6.1.b) y obligación legal fiscal y contable (art. 6.1.c RGPD)'],
@@ -167,6 +171,15 @@ export default function PrivacidadPage() {
             <strong>Google LLC / YouTube</strong> (EEUU) — reproducción de vídeos formativos embebidos.
             La interacción con los reproductores puede implicar la transmisión de datos a Google
             conforme a su propia política de privacidad.
+          </Li>
+          <Li>
+            <strong>Google Ireland Ltd. / Google LLC</strong> (Google Analytics y Google Ads) y{' '}
+            <strong>LinkedIn Ireland Unlimited Company</strong> — medición de visitas y de anuncios,
+            solo si lo aceptas en el aviso de cookies.
+          </Li>
+          <Li>
+            <strong>PostHog, Inc.</strong> (EEUU) — estadísticas de uso de la web y del Campus, solo si
+            lo aceptas en el aviso de cookies.
           </Li>
           <Li>
             <strong>Stripe Payments Europe, Ltd.</strong> — procesamiento de pagos y emisión de

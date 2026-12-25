@@ -1,103 +1,94 @@
 'use client'
 
 import { useEffect, useRef, useState, useTransition } from 'react'
+import Image from 'next/image'
 import LttIntroOverlay from './LttIntroOverlay'
+import PrivacyNote from '@/components/PrivacyNote'
+import ManageCookiesButton from '@/components/ManageCookiesButton'
 import { submitContact, type ContactResult } from '@/app/actions/contact'
+import { getCampaign, trackLead } from '@/lib/tracking'
 
-const problems = [
+const work = [
   {
-    title: 'El equipo atiende, pero no vende',
-    description:
-      'Personal correcto y amable que despacha en lugar de acompañar la venta. Falta método comercial, no actitud.',
+    problem: 'El equipo atiende, pero no vende',
+    detail: 'Gente correcta y amable que despacha en lugar de acompañar la venta. Falta método comercial, no actitud.',
+    service: 'Formación de equipos',
+    answer: 'Formamos en la sala, con casos de tu propia tienda: acompañar al cliente, leer la intención de compra y cerrar.',
   },
   {
-    title: 'El mando intermedio no manda',
-    description:
-      'Encargados que apagan fuegos en vez de dirigir el rendimiento de su tienda y de su gente.',
+    problem: 'El mando intermedio no manda',
+    detail: 'Encargados que apagan fuegos en vez de dirigir el rendimiento de su tienda y de su gente.',
+    service: 'Mando intermedio',
+    answer: 'Trabajamos con el encargado la gestión del equipo, la lectura de indicadores y el día a día, para que la tienda funcione cuando dirección no está.',
   },
   {
-    title: 'Se mide la caja, no la conversión',
-    description:
-      'Sin datos de qué pasa entre la puerta y el ticket, las decisiones se toman a ciegas.',
+    problem: 'Se mide la caja, no la conversión',
+    detail: 'Sin datos de qué pasa entre la puerta y el ticket, las decisiones se toman a ciegas.',
+    service: 'Optimización comercial',
+    answer: 'Analizamos en tienda el recorrido del cliente, la conversión, el ticket medio y las unidades por venta. Con eso rediseñamos la forma de vender.',
   },
   {
-    title: 'Cada tienda va a su aire',
-    description:
-      'Sin un método común, cada tienda vende distinto según quién esté ese día. Cero homogeneidad entre puntos de venta.',
+    problem: 'Cada tienda va a su aire',
+    detail: 'Se vende distinto según la tienda y según quién esté ese día.',
+    service: 'Onboarding',
+    answer: 'Dejamos un protocolo de entrada común, para que cada persona nueva aprenda lo mismo y no empiece de cero.',
   },
 ]
 
-const services = [
+const team = [
   {
-    n: 'S—01',
-    icon: <path d="M3 3v18h18M7 14l3-4 4 3 5-7" />,
-    title: 'Optimización comercial',
-    description:
-      'Diagnóstico de la operación de venta sobre el terreno: recorrido del cliente, conversión, ticket medio y unidades por venta. Rediseñamos el método para que la tienda rinda a su potencial real.',
-    tags: ['Conversión', 'Ticket medio', 'Layout comercial'],
+    name: 'Javi',
+    photo: '/images/PerfilJavi.jpg',
+    path: 'De vendedor a director de tienda',
+    brands: 'Decathlon, Fnac, Primark y Casa del Libro',
   },
   {
-    n: 'S—02',
-    icon: (
-      <>
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </>
-    ),
-    title: 'Formación de equipos',
-    description:
-      'Formación de venta aplicada a la sala, no a un aula. El equipo aprende a acompañar al cliente, leer la intención de compra y cerrar — con casos de su propia tienda.',
-    tags: ['Venta asistida', 'Atención', 'Cierre'],
-  },
-  {
-    n: 'S—03',
-    icon: <path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7z" />,
-    title: 'Mando intermedio',
-    description:
-      'Convertimos al encargado en un mando que dirige. Gestión de equipo, lectura de indicadores y conducción del día a día para que la tienda funcione cuando dirección no está delante.',
-    tags: ['Liderazgo', 'KPIs de tienda', 'Gestión'],
-  },
-  {
-    n: 'S—04',
-    icon: (
-      <>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M19 8v6" />
-        <path d="M22 11h-6" />
-      </>
-    ),
-    title: 'Onboarding',
-    description:
-      'Incorporación de nuevo personal con criterio desde el primer día. Un protocolo de entrada que acorta la curva y evita que cada alta empiece de cero.',
-    tags: ['Protocolo', 'Curva de entrada', 'Estándar'],
+    name: 'Yeray',
+    photo: '/images/PerfilYeray.jpg',
+    path: 'De tienda a puestos de dirección',
+    brands: 'MediaMarkt, Fnac y Casa del Libro',
   },
 ]
 
-const reasons = [
-  {
-    icon: <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />,
-    title: 'Hemos dirigido, no solo aconsejado',
-    description:
-      '30 años dirigiendo tiendas reales. No nos quedamos únicamente en el documento — entramos al barro, dentro de la operación, hasta que el cambio se sostiene.',
-  },
-  {
-    icon: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
-    title: 'Resultados medibles',
-    description:
-      'Trabajamos sobre indicadores concretos —conversión, ticket, unidades por venta— y dejamos a la tienda capaz de sostenerlos sin nosotros.',
-  },
-  {
-    icon: <path d="M20 6L9 17l-5-5" />,
-    title: 'La marca detrás',
-    description:
-      'El mismo origen y el mismo oficio de La Trastienda, con un acabado corporativo para empresas con red de tiendas que exigen método y discreción.',
-  },
+const steps = [
+  { title: 'Nos escribes', description: 'Cuántas tiendas tienes y qué te gustaría que fuera mejor. Con dos líneas basta.' },
+  { title: 'Hablamos', description: 'Una reunión sin compromiso para entender tu operación y tus indicadores.' },
+  { title: 'Lo vemos en tienda', description: 'Diagnóstico sobre el terreno: recorrido del cliente, equipo, conversión y ticket.' },
 ]
 
-function LttContactForm() {
+const STORE_RANGES = ['1 tienda', '2 a 5 tiendas', '6 a 20 tiendas', 'Más de 20 tiendas']
+
+const MESSAGE_EXAMPLES = [
+  'Entra gente, pero compra poca',
+  'El equipo atiende bien, pero no vende',
+  'Cada tienda trabaja a su manera',
+  'El encargado se pasa el día apagando fuegos',
+  'Vendemos una sola cosa por cliente',
+  'La gente nueva tarda mucho en arrancar',
+  'No sabemos cuánta gente se va sin comprar',
+]
+
+/** Ejemplo al azar que cambia cada pocos segundos; se queda quieto mientras se escribe. */
+function MessageField({ id }: { id: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const [example, setExample] = useState(0)
+
+  useEffect(() => {
+    // Siempre uno distinto del actual. Se elige aquí para que servidor y navegador pinten lo mismo al cargar.
+    const next = () => setExample((i) => (i + 1 + Math.floor(Math.random() * (MESSAGE_EXAMPLES.length - 1))) % MESSAGE_EXAMPLES.length)
+    setExample(Math.floor(Math.random() * MESSAGE_EXAMPLES.length))
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setInterval(() => {
+      if (document.activeElement !== ref.current) next()
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [])
+
+  return <textarea ref={ref} id={id} name="message" rows={2} required placeholder={MESSAGE_EXAMPLES[example]} />
+}
+
+/** `idPrefix`: el formulario sale dos veces (cabecera y final) y los id no pueden repetirse. */
+function LttContactForm({ idPrefix }: { idPrefix: string }) {
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [isPending, startTransition] = useTransition()
@@ -108,9 +99,11 @@ function LttContactForm() {
     if (isPending) return
     const fd = new FormData(e.currentTarget)
     fd.set('audience', 'empresa')
+    fd.set('campaign', getCampaign())
     startTransition(async () => {
       const result: ContactResult = await submitContact(fd)
       if (result.success) {
+        trackLead('consultoria')
         setStatus('success')
         formRef.current?.reset()
       } else {
@@ -122,11 +115,11 @@ function LttContactForm() {
 
   if (status === 'success') {
     return (
-      <div className="contact-done reveal in">
+      <div className="contact-done">
         <p className="contact-done-title">Solicitud enviada</p>
         <p className="contact-done-sub">Te contactaremos para agendar el diagnóstico.</p>
         <button type="button" className="btn-ghost" onClick={() => setStatus('idle')}>
-          Enviar otra solicitud →
+          Enviar otra solicitud
         </button>
       </div>
     )
@@ -136,81 +129,127 @@ function LttContactForm() {
     <form ref={formRef} className="contact-form" onSubmit={handleSubmit}>
       <input type="text" name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="field">
-        <label htmlFor="ltt-name">Nombre</label>
-        <input id="ltt-name" name="name" type="text" required autoComplete="name" placeholder="Tu nombre" />
+        <label htmlFor={`${idPrefix}-name`}>Nombre</label>
+        <input id={`${idPrefix}-name`} name="name" type="text" required autoComplete="name" placeholder="Tu nombre" />
       </div>
       <div className="field">
-        <label htmlFor="ltt-email">Email</label>
-        <input id="ltt-email" name="email" type="email" required autoComplete="email" placeholder="tu@empresa.com" />
+        <label htmlFor={`${idPrefix}-email`}>Email</label>
+        <input id={`${idPrefix}-email`} name="email" type="email" required autoComplete="email" placeholder="tu@empresa.com" />
+      </div>
+      <div className="field-row">
+        <div className="field">
+          <label htmlFor={`${idPrefix}-phone`}>Teléfono (opcional)</label>
+          <input id={`${idPrefix}-phone`} name="phone" type="tel" maxLength={30} autoComplete="tel" placeholder="600 000 000" />
+        </div>
+        <div className="field">
+          <label htmlFor={`${idPrefix}-stores`}>Tiendas</label>
+          <select id={`${idPrefix}-stores`} name="stores" required defaultValue="">
+            <option value="" disabled>Elige</option>
+            {STORE_RANGES.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </div>
       </div>
       <div className="field">
-        <label htmlFor="ltt-message">Mensaje</label>
-        <textarea id="ltt-message" name="message" rows={4} required placeholder="Cuéntanos tu tienda o red de tiendas" />
+        <label htmlFor={`${idPrefix}-message`}>¿Qué te gustaría mejorar?</label>
+        <MessageField id={`${idPrefix}-message`} />
       </div>
       {status === 'error' && <p role="alert" className="contact-error">{errorMsg}</p>}
       <button type="submit" className="btn-primary contact-submit" disabled={isPending}>
         {isPending ? 'Enviando...' : 'Solicitar diagnóstico gratuito'}
-        {!isPending && (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-        )}
       </button>
+      <PrivacyNote purpose="para responderte y preparar el diagnóstico" className="contact-privacy" />
     </form>
   )
 }
 
-function useReveal() {
-  const rootRef = useRef<HTMLDivElement>(null)
+const EXAMPLE = { visitors: '1000', buyers: '200', ticket: '25' }
+const EXTRA_POINTS = 2
 
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
+/** Miles con punto y coma decimal, igual en servidor y navegador. */
+function formatNumber(n: number, decimals = 0) {
+  const [int, dec] = n.toFixed(decimals).split('.')
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return dec && Number(dec) > 0 ? `${grouped},${dec.replace(/0+$/, '')}` : grouped
+}
 
-    const els = root.querySelectorAll('.reveal')
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add('in')
-            io.unobserve(e.target)
-          }
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
-    )
-    els.forEach((el) => io.observe(el))
+/** Hoja de diagnóstico: lo que vale subir la conversión, con las cifras del visitante. */
+function DiagnosisSheet() {
+  const [values, setValues] = useState(EXAMPLE)
+  const visitors = Number(values.visitors)
+  const buyers = Number(values.buyers)
+  const ticket = Number(values.ticket.replace(',', '.'))
+  const isExample = values.visitors === EXAMPLE.visitors && values.buyers === EXAMPLE.buyers && values.ticket === EXAMPLE.ticket
 
-    const safety = setTimeout(() => {
-      root.querySelectorAll('.reveal:not(.in)').forEach((el) => el.classList.add('in'))
-    }, 1400)
+  let problem = ''
+  if (!visitors || !buyers || !ticket) problem = 'Rellena las tres cifras para ver la cuenta.'
+  else if (buyers > visitors) problem = 'No pueden comprar más personas de las que entran. Revisa las dos primeras cifras.'
 
-    return () => {
-      io.disconnect()
-      clearTimeout(safety)
-    }
-  }, [])
+  const conversion = (buyers / visitors) * 100
+  const extra = Math.min(EXTRA_POINTS, 100 - conversion)
+  const sales = buyers * ticket
+  const gain = visitors * (extra / 100) * ticket
+  const shownPoints = formatNumber(problem ? EXTRA_POINTS : extra, 1)
+  const points = `${shownPoints} ${shownPoints === '1' ? 'punto' : 'puntos'}`
+  const show = (text: string) => (problem ? '–' : text)
 
-  return rootRef
+  function update(key: keyof typeof EXAMPLE, raw: string) {
+    const clean = key === 'ticket'
+      ? raw.replace('.', ',').replace(/[^\d,]/g, '').replace(/(,\d{0,2}).*$/, '$1')
+      : raw.replace(/\D/g, '')
+    setValues((v) => ({ ...v, [key]: clean }))
+  }
+
+  const fields = [
+    { key: 'visitors' as const, label: 'Personas que entran', max: 6 },
+    { key: 'buyers' as const, label: 'Personas que compran', max: 6 },
+    { key: 'ticket' as const, label: 'Ticket medio, en euros', max: 7 },
+  ]
+
+  return (
+    <div className="sheet">
+      <div className="sheet-head">
+        <h3>Una semana en tienda</h3>
+        <span>{isExample ? 'Ejemplo' : 'Tus cifras'}</span>
+      </div>
+      {fields.map((f) => (
+        <div className="sheet-row" key={f.key}>
+          <label htmlFor={`hoja-${f.key}`}>{f.label}</label>
+          <input
+            id={`hoja-${f.key}`}
+            type="text"
+            inputMode={f.key === 'ticket' ? 'decimal' : 'numeric'}
+            autoComplete="off"
+            maxLength={f.max}
+            value={values[f.key]}
+            onChange={(e) => update(f.key, e.target.value)}
+          />
+        </div>
+      ))}
+      <div aria-live="polite">
+        <dl className="sheet-now">
+          <div><dt>Conversión</dt><dd>{show(`${formatNumber(conversion, 1)} %`)}</dd></div>
+          <div><dt>Ventas</dt><dd>{show(`${formatNumber(sales)} €`)}</dd></div>
+        </dl>
+        <div className="sheet-gain">
+          <p>Con {points} más de conversión y la misma gente en la puerta</p>
+          <strong>{show(`+${formatNumber(gain)} €`)}</strong>
+        </div>
+        <p className="sheet-note">{problem || 'Es una cuenta, no una promesa. El margen real de tu tienda lo vemos en el diagnóstico.'}</p>
+      </div>
+    </div>
+  )
 }
 
 const navItems = [
-  { href: '#problema', label: 'El problema' },
-  { href: '#servicios', label: 'Servicios' },
-  { href: '#porque', label: 'Por qué LTT' },
+  { href: '#cuenta', label: 'Haz la cuenta' },
+  { href: '#servicios', label: 'Qué hacemos' },
+  { href: '#porque', label: 'Quiénes somos' },
 ]
 
 export default function LttConsultingPage() {
   const [introDone, setIntroDone] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [activeProblem, setActiveProblem] = useState(0)
-  const rootRef = useReveal()
-
-  useEffect(() => {
-    const t = setInterval(() => {
-      setActiveProblem((i) => (i + 1) % problems.length)
-    }, 5000)
-    return () => clearInterval(t)
-  }, [activeProblem])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -227,28 +266,22 @@ export default function LttConsultingPage() {
   return (
     <>
       {!introDone && <LttIntroOverlay onComplete={() => setIntroDone(true)} />}
-      <div className="ltt" ref={rootRef}>
+      <div className="ltt">
         <style>{`
           .ltt {
             --tinta:    #1A1A1A;
-            --tinta-2:  #201F1D;
-            --tinta-3:  #262420;
-            --tinta-4:  #2E2B26;
+            --tinta-2:  #222120;
             --papel:    #F5F0E6;
-            --papel-60: rgba(245,240,230,0.60);
-            --papel-42: rgba(245,240,230,0.42);
-            --papel-22: rgba(245,240,230,0.22);
-            --papel-12: rgba(245,240,230,0.12);
-            --papel-07: rgba(245,240,230,0.07);
-            --ocre:     #B8821C;
+            --papel-60: rgba(245,240,230,0.74);
+            --papel-42: rgba(245,240,230,0.60);
+            --papel-22: rgba(245,240,230,0.26);
+            --papel-12: rgba(245,240,230,0.14);
             --trigo:    #C9A227;
-            --bronce:   #8F5E1A;
-            --cuero:    #8B7F70;
             --serif: var(--font-newsreader), Georgia, serif;
             --sans:  var(--font-space-grotesk), system-ui, sans-serif;
             --mono:  var(--font-mono), ui-monospace, monospace;
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --maxw: 1200px;
+            --maxw: 1240px;
             --gutter: clamp(22px, 5vw, 80px);
 
             background: var(--tinta);
@@ -258,203 +291,140 @@ export default function LttConsultingPage() {
             line-height: 1.6;
             overflow-x: hidden;
           }
-          .ltt ::selection { background: var(--ocre); color: var(--tinta); }
+          .ltt ::selection { background: var(--trigo); color: var(--tinta); }
           .ltt a { color: inherit; text-decoration: none; }
+          .ltt a:focus-visible, .ltt button:focus-visible { outline: 2px solid var(--trigo); outline-offset: 3px; }
           .ltt .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
+          .ltt section { position: relative; scroll-margin-top: 60px; }
+          .ltt .sec-pad { padding-block: clamp(64px, 11vh, 124px); }
+          .ltt h2 { font-weight: 500; font-size: clamp(29px, 3.5vw, 46px); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+          .ltt .lede { font-size: 18px; color: var(--papel-60); max-width: 48ch; margin-top: 20px; }
 
-          .ltt .kicker { display: inline-flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: var(--cuero); }
-          .ltt .kicker .idx { color: var(--trigo); }
-          .ltt .kicker .tick { width: 26px; height: 1px; background: var(--papel-22); }
-
-          .ltt h2.title { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 4.6vw, 56px); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
-          .ltt h2.title em { font-style: italic; color: var(--trigo); }
-          .ltt .lede { font-size: clamp(16px, 1.5vw, 19px); color: var(--papel-60); max-width: 54ch; line-height: 1.66; }
-
-          .ltt header.site { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: rgba(26,26,26,0); border-bottom: 1px solid transparent; transition: background 0.4s var(--ease), border-color 0.4s var(--ease), backdrop-filter 0.4s var(--ease); }
-          .ltt header.site.scrolled { background: rgba(26,26,26,0.82); backdrop-filter: blur(14px) saturate(1.1); border-bottom: 1px solid var(--papel-12); }
+          .ltt header.site { position: fixed; top: 0; left: 0; right: 0; z-index: 50; border-bottom: 1px solid transparent; transition: background 0.25s, border-color 0.25s; }
+          .ltt header.site.scrolled { background: var(--tinta); border-color: var(--papel-12); }
           .ltt .nav { display: flex; align-items: center; justify-content: space-between; height: 76px; }
           .ltt .lockup { display: flex; align-items: center; gap: calc(var(--s) * 0.42); }
-          .ltt .lockup .mark { font-family: var(--sans); font-weight: 600; letter-spacing: -0.025em; line-height: 1; font-size: var(--s); color: var(--papel); }
+          .ltt .lockup .mark { font-weight: 600; letter-spacing: -0.025em; line-height: 1; font-size: var(--s); }
           .ltt .lockup .bar { width: calc(var(--s) * 0.05); height: calc(var(--s) * 0.72); background: var(--trigo); flex-shrink: 0; }
-          .ltt .lockup .sub { font-family: var(--mono); font-weight: 500; font-size: calc(var(--s) * 0.17); letter-spacing: 0.2em; text-transform: uppercase; color: var(--papel-60); line-height: 1; white-space: nowrap; }
-          .ltt .brand-link { --s: 26px; display: flex; align-items: center; gap: 18px; }
+          .ltt .lockup .sub { font-weight: 500; font-size: calc(var(--s) * 0.56); letter-spacing: -0.01em; color: var(--papel-60); line-height: 1; white-space: nowrap; }
+          .ltt .brand-link { --s: 26px; display: flex; align-items: center; }
           .ltt .brand-group { display: flex; align-items: center; gap: 18px; }
-          .ltt .mother-link { display: flex; align-items: center; opacity: 0.9; transition: opacity 0.2s; }
-          .ltt .mother-link:hover { opacity: 1; }
           .ltt .mother-logo { height: 22px; width: auto; filter: brightness(0) invert(1); }
           .ltt .brand-sep { width: 1px; height: 22px; background: var(--papel-22); }
-          .ltt .nav-links { display: flex; align-items: center; gap: 34px; }
-          .ltt .nav-links a { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; color: var(--papel-60); transition: color 0.2s; }
+          .ltt .nav-links { display: flex; align-items: center; gap: 32px; }
+          .ltt .nav-links a { font-size: 15px; white-space: nowrap; color: var(--papel-60); transition: color 0.2s; }
           .ltt .nav-links a:hover { color: var(--papel); }
-          .ltt .nav-cta { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tinta); background: var(--trigo); padding: 11px 18px; border-radius: 2px; transition: background 0.2s, transform 0.2s; }
-          .ltt .nav-cta:hover { background: var(--papel); transform: translateY(-1px); }
+          .ltt .nav-links a.nav-cta { font-weight: 600; color: var(--tinta); background: var(--trigo); padding: 9px 18px; transition: background 0.2s; }
+          .ltt .nav-links a.nav-cta:hover { color: var(--tinta); background: var(--papel); }
 
-          .ltt .hero { position: relative; padding-top: clamp(150px, 22vh, 230px); padding-bottom: clamp(80px, 12vh, 150px); overflow: hidden; }
-          .ltt .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 60% at 78% 12%, rgba(201,162,39,0.10), transparent 58%), radial-gradient(70% 80% at 12% 95%, rgba(143,94,26,0.07), transparent 60%); pointer-events: none; }
-          .ltt .hero-grid { position: relative; display: grid; gap: 40px; }
-          .ltt .hero h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(42px, 7vw, 92px); line-height: 1.02; letter-spacing: -0.028em; max-width: 16ch; text-wrap: balance; }
-          .ltt .hero h1 em { font-style: italic; color: var(--trigo); }
-          .ltt .hero-sub { font-size: clamp(17px, 1.7vw, 21px); color: var(--papel-60); max-width: 56ch; line-height: 1.6; }
-          .ltt .hero-eyebrow { display: inline-flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cuero); }
-          .ltt .hero-eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--trigo); }
-          .ltt .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; margin-top: 8px; }
+          .ltt .btn-primary { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; color: var(--tinta); background: var(--trigo); padding: 15px 26px; transition: background 0.2s; }
+          .ltt .btn-primary:hover { background: var(--papel); }
+          .ltt .btn-ghost { font-size: 16px; color: var(--papel); text-decoration: underline; text-decoration-color: var(--papel-22); text-underline-offset: 6px; padding-block: 10px; cursor: pointer; transition: text-decoration-color 0.2s; }
+          .ltt .btn-ghost:hover { text-decoration-color: var(--trigo); }
 
-          .ltt .btn-primary { display: inline-flex; align-items: center; gap: 11px; font-family: var(--sans); font-weight: 600; font-size: 15px; letter-spacing: 0.01em; color: var(--tinta); background: var(--trigo); padding: 16px 26px; border-radius: 3px; transition: background 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-          .ltt .btn-primary:hover { background: #d8b133; transform: translateY(-2px); box-shadow: 0 14px 34px -16px rgba(201,162,39,0.7); }
-          .ltt .btn-primary svg { width: 17px; height: 17px; transition: transform 0.25s var(--ease); }
-          .ltt .btn-primary:hover svg { transform: translateX(3px); }
-          .ltt .btn-ghost { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--papel-60); padding: 15px 4px; border-bottom: 1px solid var(--papel-22); transition: color 0.2s, border-color 0.2s; }
-          .ltt .btn-ghost:hover { color: var(--papel); border-color: var(--trigo); }
+          .ltt .hero { padding-top: clamp(116px, 16vh, 176px); padding-bottom: clamp(64px, 11vh, 124px); }
+          .ltt .hero-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(40px, 7vw, 112px); align-items: start; }
+          .ltt .hero h1 { font-weight: 500; font-size: clamp(44px, 6.3vw, 88px); line-height: 0.98; letter-spacing: -0.045em; max-width: 10ch; }
+          .ltt .hero-sub { font-size: clamp(17px, 1.5vw, 20px); color: var(--papel-60); max-width: 46ch; margin-top: 32px; }
+          .ltt .hero-sub strong { font-weight: 500; color: var(--papel); }
+          .ltt .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 32px; }
+          .ltt .hero-form-title { font-weight: 500; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 22px; }
+          @media (min-width: 1001px) { .ltt .hero-cta-row .hero-cta { display: none; } }
+          @media (max-width: 1000px) { .ltt .hero-cols { grid-template-columns: minmax(0, 1fr); } .ltt .hero-form { display: none; } }
 
-          .ltt .hero-meta { display: flex; flex-wrap: wrap; gap: 20px 56px; margin-top: clamp(56px, 8vh, 92px); padding-top: 34px; border-top: 1px solid var(--papel-12); }
-          .ltt .hero-meta .item { display: flex; flex-direction: column; gap: 5px; }
-          .ltt .hero-meta .n { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3vw, 38px); line-height: 1; color: var(--papel); letter-spacing: -0.01em; }
-          .ltt .hero-meta .n em { font-style: italic; color: var(--trigo); }
-          .ltt .hero-meta .l { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--papel-42); max-width: 22ch; }
+          .ltt .cuenta { background: var(--tinta-2); }
+          .ltt .cuenta-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); gap: clamp(44px, 7vw, 112px); align-items: center; }
+          .ltt .sheet { position: relative; background: #FBF8F1; color: #1A1714; padding: clamp(24px, 3vw, 40px); }
+          .ltt .sheet::before { content: ""; position: absolute; inset: 0; background: #DDD4C3; transform: rotate(1.6deg); transform-origin: 0 100%; z-index: -1; }
+          .ltt .cuenta .wrap { position: relative; z-index: 0; }
+          .ltt .sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid #1A1714; }
+          .ltt .sheet-head h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(25px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -0.015em; }
+          .ltt .sheet-head span { font-size: 14px; color: #6F6558; white-space: nowrap; }
+          .ltt .sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; border-bottom: 1px solid #DDD4C3; }
+          .ltt .sheet-row label { font-size: 16px; }
+          .ltt .sheet-row input { width: 116px; font-family: var(--mono); font-size: 18px; text-align: right; color: #1A1714; background: #fff; border: 1px solid #8B7F70; border-radius: 0; padding: 8px 10px; }
+          .ltt .sheet-row input:focus { outline: 2px solid #1A1714; outline-offset: 0; }
+          .ltt .sheet-now { padding-block: 14px; }
+          .ltt .sheet-now div { display: flex; justify-content: space-between; gap: 16px; padding-block: 5px; font-size: 16px; }
+          .ltt .sheet-now dd { font-family: var(--mono); font-size: 18px; padding-right: 11px; }
+          .ltt .sheet-gain { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-top: 2px solid #1A1714; padding-block: 20px; }
+          .ltt .sheet-gain p { font-size: 16px; line-height: 1.4; max-width: 27ch; }
+          .ltt .sheet-gain strong { font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 4vw, 50px); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+          .ltt .sheet-note { font-size: 14px; line-height: 1.5; color: #5E554A; min-height: 3em; }
 
-          .ltt section { position: relative; }
-          .ltt .sec-pad { padding-block: clamp(80px, 13vh, 150px); }
-          .ltt .sec-head { display: grid; gap: 22px; max-width: 60ch; }
+          .ltt .work { list-style: none; margin-top: clamp(36px, 6vh, 64px); border-bottom: 1px solid var(--papel-22); }
+          .ltt .work li { display: grid; grid-template-columns: 1fr 1fr; gap: 12px clamp(40px, 7vw, 112px); padding-block: clamp(28px, 4vh, 40px); border-top: 1px solid var(--papel-22); }
+          .ltt .work h3 { font-weight: 500; font-size: clamp(21px, 2vw, 27px); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 10px; }
+          .ltt .work p { font-size: 16px; color: var(--papel-60); max-width: 50ch; }
+          .ltt .work .service { font-size: 18px; font-weight: 600; color: var(--papel); line-height: 1.8; margin-bottom: 4px; }
 
-          .ltt .problema { background: var(--tinta); }
-          .ltt .problema .body { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(40px, 6vw, 90px); align-items: start; margin-top: 56px; }
-          .ltt .problema-active { display: grid; gap: 22px; }
-          .ltt .problema .statement { font-family: var(--serif); font-weight: 500; font-size: clamp(23px, 2.6vw, 33px); line-height: 1.28; letter-spacing: -0.01em; color: var(--papel); margin-bottom: 12px; }
-          .ltt .statement-desc { font-size: 15px; color: var(--papel-60); line-height: 1.6; max-width: 46ch; }
-          .ltt .problema-fade { animation: lttFade 0.5s var(--ease); }
-          @keyframes lttFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-          @media (prefers-reduced-motion: reduce) { .ltt .problema-fade { animation: none; } }
-          .ltt .gap-list { display: grid; gap: 2px; }
-          .ltt .gap-item { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 22px 0; border-top: 1px solid var(--papel-12); width: 100%; background: none; border-left: none; border-right: none; border-bottom: none; text-align: left; font-family: inherit; cursor: pointer; transition: opacity 0.2s; }
-          .ltt .gap-item:last-child { border-bottom: 1px solid var(--papel-12); }
-          .ltt .gap-item .num { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--cuero); transition: color 0.2s; }
-          .ltt .gap-item h4 { font-family: var(--sans); font-weight: 600; font-size: 17px; color: var(--papel-60); transition: color 0.2s; }
-          .ltt .gap-item:hover .num, .ltt .gap-item:hover h4 { color: var(--papel); }
-          .ltt .gap-item.active { opacity: 1; }
-          .ltt .gap-item.active .num { color: var(--trigo); }
-          .ltt .gap-item.active h4 { color: var(--papel); }
-          .ltt .gap-item:not(.active) { opacity: 0.72; }
+          .ltt .equipo { background: var(--tinta-2); }
+          .ltt .equipo-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); align-items: end; }
+          .ltt .team { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 28px); }
+          .ltt .team img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+          .ltt .team h3 { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; margin-top: 16px; }
+          .ltt .team p { font-size: 16px; line-height: 1.45; }
+          .ltt .team .team-brands { color: var(--papel-60); margin-top: 6px; }
 
-          .ltt .servicios { background: var(--tinta-2); border-block: 1px solid var(--papel-07); }
-          .ltt .svc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin-top: 56px; background: var(--papel-12); border: 1px solid var(--papel-12); }
-          .ltt .svc { background: var(--tinta-2); padding: clamp(30px, 3.4vw, 46px); display: flex; flex-direction: column; gap: 18px; transition: background 0.3s var(--ease); position: relative; min-height: 270px; }
-          .ltt .svc:hover { background: var(--tinta-3); }
-          .ltt .svc .svc-top { display: flex; align-items: center; justify-content: space-between; }
-          .ltt .svc .svc-n { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; color: var(--cuero); }
-          .ltt .svc .ico { width: 30px; height: 30px; color: var(--trigo); }
-          .ltt .svc h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.3vw, 28px); line-height: 1.12; letter-spacing: -0.015em; margin-top: 4px; }
-          .ltt .svc p { font-size: 15px; color: var(--papel-60); line-height: 1.58; }
-          .ltt .svc .tags { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
-          .ltt .svc .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--papel-60); border: 1px solid var(--papel-12); border-radius: 2px; padding: 5px 9px; }
+          .ltt .contacto-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: clamp(44px, 7vw, 112px); align-items: start; }
+          .ltt .steps { list-style: none; margin-top: 36px; }
+          .ltt .steps li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding-block: 18px; border-top: 1px solid var(--papel-12); }
+          .ltt .step-n { font-size: 17px; color: var(--papel-42); }
+          .ltt .steps h3 { font-weight: 600; font-size: 17px; }
+          .ltt .steps p { font-size: 16px; color: var(--papel-60); max-width: 44ch; }
 
-          .ltt .porque { background: var(--tinta); }
-          .ltt .porque .body { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(44px, 7vw, 100px); align-items: center; margin-top: 56px; }
-          .ltt .porque-quote { font-family: var(--serif); font-weight: 400; font-style: italic; font-size: clamp(28px, 4vw, 50px); line-height: 1.18; letter-spacing: -0.018em; }
-          .ltt .porque-quote .hl { color: var(--trigo); font-style: italic; }
-          .ltt .porque-quote .nl { font-style: normal; color: var(--papel); }
-          .ltt .porque-sign { margin-top: 28px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--papel-42); }
-          .ltt .reasons { display: grid; gap: 28px; }
-          .ltt .reason { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start; }
-          .ltt .reason .mk { width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--papel-22); border-radius: 3px; display: grid; place-items: center; color: var(--trigo); }
-          .ltt .reason .mk svg { width: 20px; height: 20px; }
-          .ltt .reason h4 { font-family: var(--sans); font-weight: 600; font-size: 17px; margin-bottom: 6px; }
-          .ltt .reason p { font-size: 15px; color: var(--papel-60); line-height: 1.58; }
-
-          .ltt .resultados { background: var(--tinta-2); border-block: 1px solid var(--papel-07); }
-          .ltt .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 56px; }
-          .ltt .res-card { background: var(--tinta-3); border: 1px solid var(--papel-12); border-radius: 4px; padding: clamp(26px, 2.8vw, 38px); display: flex; flex-direction: column; gap: 16px; transition: border-color 0.3s var(--ease), transform 0.3s var(--ease); }
-          .ltt .res-card:hover { border-color: var(--papel-22); transform: translateY(-3px); }
-          .ltt .res-sector { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cuero); }
-          .ltt .res-metric { font-family: var(--serif); font-weight: 500; font-size: clamp(40px, 5vw, 60px); line-height: 0.98; letter-spacing: -0.02em; color: var(--trigo); }
-          .ltt .res-metric span { font-size: 0.5em; color: var(--papel); }
-          .ltt .res-desc { font-size: 14.5px; color: var(--papel-60); line-height: 1.55; }
-          .ltt .res-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--papel-12); font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--papel-42); text-transform: uppercase; }
-          .ltt .res-note { margin-top: 34px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; color: var(--papel-42); display: inline-flex; align-items: center; gap: 11px; }
-          .ltt .res-note .tick { width: 22px; height: 1px; background: var(--papel-22); }
-
-          .ltt .contacto { position: relative; overflow: hidden; }
-          .ltt .contacto::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 0%, rgba(201,162,39,0.10), transparent 60%); pointer-events: none; }
-          .ltt .contacto-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 90px); align-items: start; }
-          .ltt .cta-mail { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; letter-spacing: 0.04em; color: var(--papel); border-bottom: 1px solid var(--papel-22); padding-bottom: 4px; transition: color 0.2s, border-color 0.2s; }
-          .ltt .cta-mail:hover { color: var(--trigo); border-color: var(--trigo); }
-
-          .ltt .contact-form { display: grid; gap: 22px; background: var(--tinta-2); border: 1px solid var(--papel-12); border-radius: 6px; padding: clamp(26px, 3vw, 40px); }
+          .ltt .contact-form { display: grid; gap: 18px; }
           .ltt .contact-form .hp { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-          .ltt .contact-form .field { display: grid; gap: 8px; }
-          .ltt .contact-form label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cuero); }
-          .ltt .contact-form input, .ltt .contact-form textarea { width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--papel-22); color: var(--papel); font-family: var(--sans); font-size: 15px; padding: 10px 2px; resize: none; transition: border-color 0.2s; }
+          .ltt .contact-form .field { display: grid; gap: 7px; align-content: start; }
+          .ltt .contact-form label { font-size: 15px; color: var(--papel); }
+          .ltt .contact-form .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+          .ltt .contact-form input, .ltt .contact-form textarea, .ltt .contact-form select { width: 100%; background: rgba(245,240,230,0.05); border: 1px solid rgba(245,240,230,0.42); color: var(--papel); font-family: var(--sans); font-size: 16px; line-height: 1.5; padding: 11px 13px; border-radius: 0; resize: none; transition: border-color 0.2s; }
+          .ltt .contact-form select { height: 48px; }
+          .ltt .contact-form select option { background: var(--tinta-2); color: var(--papel); }
           .ltt .contact-form input::placeholder, .ltt .contact-form textarea::placeholder { color: var(--papel-42); }
-          .ltt .contact-form input:focus, .ltt .contact-form textarea:focus { outline: none; border-color: var(--trigo); }
-          .ltt .contact-error { font-family: var(--mono); font-size: 12px; color: #e2836b; }
-          .ltt .contact-submit { justify-self: start; border: none; cursor: pointer; }
+          .ltt .contact-form input:focus, .ltt .contact-form textarea:focus, .ltt .contact-form select:focus { outline: 1px solid var(--trigo); border-color: var(--trigo); }
+          .ltt .contact-privacy { color: var(--papel-60); }
+          .ltt .contact-error { font-size: 15px; color: #F0967F; }
+          .ltt .contact-submit { width: 100%; border: none; cursor: pointer; }
           .ltt .contact-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-          .ltt .contact-done { display: grid; gap: 14px; background: var(--tinta-2); border: 1px solid var(--papel-12); border-radius: 6px; padding: clamp(30px, 4vw, 46px); justify-items: start; }
-          .ltt .contact-done-title { font-family: var(--serif); font-weight: 500; font-size: 26px; color: var(--papel); }
-          .ltt .contact-done-sub { font-size: 14.5px; color: var(--papel-60); }
+          .ltt .contact-done { display: grid; gap: 12px; justify-items: start; border-top: 2px solid var(--trigo); padding-top: 24px; }
+          .ltt .contact-done-title { font-weight: 500; font-size: 26px; letter-spacing: -0.02em; }
+          .ltt .contact-done-sub { font-size: 16px; color: var(--papel-60); }
 
-          @media (max-width: 880px) {
-            .ltt .contacto-grid { grid-template-columns: 1fr; }
-          }
+          .ltt footer.site { border-top: 1px solid var(--papel-12); padding-block: clamp(40px, 6vh, 64px); font-size: 15px; color: var(--papel-60); }
+          .ltt .foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 32px 64px; }
+          .ltt .foot .lockup { color: var(--papel); margin-bottom: 14px; }
+          .ltt .foot-links { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+          .ltt .foot a, .ltt .foot-btn { color: var(--papel-60); font-size: 15px; line-height: 2; transition: color 0.2s; }
+          .ltt .foot p a { text-decoration: underline; text-underline-offset: 4px; }
+          .ltt .foot a:hover, .ltt .foot-btn:hover { color: var(--papel); }
 
-          .ltt footer.site { background: var(--tinta); border-top: 1px solid var(--papel-12); padding-block: clamp(48px, 7vh, 80px); }
-          .ltt .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; align-items: start; }
-          .ltt .foot-brand { display: flex; flex-direction: column; gap: 22px; }
-          .ltt .foot-endorse { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--papel-42); line-height: 1.9; }
-          .ltt .foot-endorse a { color: var(--papel-60); border-bottom: 1px solid var(--papel-22); transition: color 0.2s, border-color 0.2s; }
-          .ltt .foot-endorse a:hover { color: var(--trigo); border-color: var(--trigo); }
-          .ltt .foot-col h5 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cuero); margin-bottom: 16px; }
-          .ltt .foot-col a, .ltt .foot-col p { display: block; font-size: 14px; color: var(--papel-60); line-height: 2; transition: color 0.2s; }
-          .ltt .foot-col a:hover { color: var(--papel); }
-          .ltt .foot-base { margin-top: clamp(40px, 6vh, 64px); padding-top: 24px; border-top: 1px solid var(--papel-12); display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; align-items: center; }
-          .ltt .foot-base p { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--papel-42); }
-
-          .ltt .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
-          .ltt .reveal.in { opacity: 1; transform: none; }
-          .ltt .reveal.d1 { transition-delay: 0.08s; }
-          .ltt .reveal.d2 { transition-delay: 0.16s; }
-          .ltt .reveal.d3 { transition-delay: 0.24s; }
-          .ltt .reveal.d4 { transition-delay: 0.32s; }
-          @media (prefers-reduced-motion: reduce) {
-            .ltt .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-          }
-
-          @media (max-width: 880px) {
-            .ltt .problema .body { grid-template-columns: 1fr; gap: 44px; }
-            .ltt .porque .body { grid-template-columns: 1fr; gap: 48px; }
-            .ltt .res-grid { grid-template-columns: 1fr; }
-            .ltt .foot-grid { grid-template-columns: 1fr 1fr; }
-            .ltt .foot-brand { grid-column: 1 / -1; }
-          }
           .ltt .burger { display: none; width: 44px; height: 44px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
           .ltt .burger span { display: block; width: 22px; height: 1px; background: var(--papel); transition: transform 0.25s var(--ease), opacity 0.25s var(--ease), width 0.25s var(--ease); }
           .ltt .burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
           .ltt .burger.open span:nth-child(2) { opacity: 0; width: 0; }
           .ltt .burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-
-          .ltt .mobile-menu { position: fixed; inset: 0; z-index: 60; background: var(--tinta-2); display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease); }
-          .ltt .mobile-menu.open { opacity: 1; pointer-events: auto; }
+          .ltt .mobile-menu { position: fixed; inset: 0; z-index: 60; background: var(--tinta-2); display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+          .ltt .mobile-menu.open { opacity: 1; visibility: visible; }
           .ltt .mobile-menu-head { display: flex; align-items: center; justify-content: space-between; height: 76px; padding-inline: var(--gutter); border-bottom: 1px solid var(--papel-12); }
-          .ltt .mobile-menu-close { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--papel-60); display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-          .ltt .mobile-menu nav { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-inline: var(--gutter); gap: 4px; }
-          .ltt .mobile-menu nav a { font-family: var(--serif); font-size: clamp(28px, 8vw, 40px); font-weight: 500; color: var(--papel); padding-block: 16px; border-bottom: 1px solid var(--papel-12); }
+          .ltt .mobile-menu-close { font-size: 16px; color: var(--papel); min-height: 44px; cursor: pointer; }
+          .ltt .mobile-menu nav { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-inline: var(--gutter); }
+          .ltt .mobile-menu nav a { font-size: clamp(28px, 8vw, 40px); font-weight: 500; letter-spacing: -0.03em; padding-block: 16px; border-bottom: 1px solid var(--papel-12); }
           .ltt .mobile-menu-cta { padding: 24px var(--gutter) clamp(32px, 6vh, 56px); }
 
           @media (max-width: 960px) {
             .ltt .nav-links { display: none; }
             .ltt .burger { display: flex; }
-            .ltt .hero-meta { gap: 24px 36px; }
-          }
-          @media (max-width: 640px) {
-            .ltt .hero { padding-top: 108px; padding-bottom: 56px; }
-            .ltt .sec-pad { padding-block: 56px; }
+            .ltt .cuenta-grid, .ltt .equipo-grid, .ltt .contacto-grid { grid-template-columns: minmax(0, 1fr); }
           }
           @media (max-width: 720px) {
-            .ltt .svc-grid { grid-template-columns: 1fr; }
-            .ltt .foot-grid { grid-template-columns: 1fr; }
+            .ltt .work li { grid-template-columns: minmax(0, 1fr); gap: 18px; }
           }
-          @media (max-width: 460px) {
-            .ltt .hero-meta .item { flex: 1 1 100%; }
+          @media (max-width: 640px) {
+            .ltt .hero { padding-top: 112px; }
+            .ltt .sheet::before { transform: rotate(1deg); }
           }
+          @media (prefers-reduced-motion: reduce) { .ltt * { transition: none !important; } }
         `}</style>
 
         {/* ============================== HEADER ============================== */}
@@ -479,7 +449,6 @@ export default function LttConsultingPage() {
               ))}
               <a className="nav-cta" href="#contacto">
                 Solicitar diagnóstico
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
               </a>
             </nav>
             <button
@@ -503,7 +472,7 @@ export default function LttConsultingPage() {
               <span className="sub">Consulting</span>
             </span>
             <button type="button" className="mobile-menu-close" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú">
-              Cerrar ×
+              Cerrar
             </button>
           </div>
           <nav>
@@ -514,7 +483,6 @@ export default function LttConsultingPage() {
           <div className="mobile-menu-cta">
             <a className="btn-primary" href="#contacto" onClick={() => setMenuOpen(false)} style={{ width: '100%', justifyContent: 'center' }}>
               Solicitar diagnóstico
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
             </a>
           </div>
         </div>
@@ -522,161 +490,113 @@ export default function LttConsultingPage() {
         {/* ============================== HERO ============================== */}
         <span id="top" />
         <section className="hero">
-          <div className="wrap hero-grid">
-            <div className="reveal">
-              <span className="hero-eyebrow"><span className="dot" /> Consultoría retail · una división de La Trastienda</span>
+          <div className="wrap hero-cols">
+            <div>
+              <h1>Hacemos que tus tiendas vendan más</h1>
+              <p className="hero-sub">LTT es la consultoría retail de La Trastienda. Trabajamos dentro de tiendas donde entra gente, pero se vende menos de lo que se podría. <strong>Llevamos 30 años dirigiendo tiendas.</strong></p>
+              <div className="hero-cta-row">
+                <a className="btn-primary hero-cta" href="#contacto">Solicitar diagnóstico</a>
+                <a className="btn-ghost" href="#servicios">Ver qué hacemos</a>
+              </div>
             </div>
-            <h1 className="reveal d1">Hacemos que tus tiendas <em>vendan más.</em></h1>
-            <p className="hero-sub reveal d2">LTT Consulting interviene en tiendas con afluencia que rinden por debajo de su potencial. Optimización comercial, equipos y mando intermedio — con criterio de tienda, no de manual.</p>
-            <div className="hero-cta-row reveal d3">
-              <a className="btn-primary" href="#contacto">
-                Solicitar diagnóstico
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-              </a>
-              <a className="btn-ghost" href="#servicios">Ver servicios</a>
-            </div>
-
-            <div className="hero-meta reveal d4">
-              <div className="item">
-                <span className="n"><em>30</em></span>
-                <span className="l">Años dirigiendo tiendas en primera línea</span>
-              </div>
-              <div className="item">
-                <span className="n">Operación</span>
-                <span className="l">Diagnóstico sobre el terreno, no en remoto</span>
-              </div>
-              <div className="item">
-                <span className="n">Medible</span>
-                <span className="l">Resultados sobre conversión y ticket</span>
-              </div>
+            <div className="hero-form">
+              <p className="hero-form-title">Pide tu diagnóstico gratuito</p>
+              <LttContactForm idPrefix="hero" />
             </div>
           </div>
         </section>
 
-        {/* ============================== PROBLEMA ============================== */}
-        <section className="problema sec-pad" id="problema">
-          <div className="wrap">
-            <div className="sec-head">
-              <span className="kicker reveal"><span className="idx">01</span><span className="tick" /> El problema</span>
-              <h2 className="title reveal d1">Cuatro fugas silenciosas que frenan la <em>conversión.</em></h2>
+        {/* ============================== HOJA DE DIAGNÓSTICO ============================== */}
+        <section className="cuenta sec-pad" id="cuenta">
+          <div className="wrap cuenta-grid">
+            <div>
+              <h2>¿Cuánto vale la gente que se va sin comprar?</h2>
+              <p className="lede">Antes de pensar en atraer más clientes, miramos qué pasa con los que ya entran. Cambia las cifras por las de tu tienda y haz la cuenta.</p>
             </div>
-            <div className="body">
-              <div className="problema-active reveal d1">
-                <div key={activeProblem} className="problema-fade">
-                  <h3 className="statement">{problems[activeProblem].title}</h3>
-                  <p className="statement-desc">{problems[activeProblem].description}</p>
-                </div>
-              </div>
-              <div className="gap-list reveal d2">
-                {problems.map((p, i) => (
-                  <button
-                    key={p.title}
-                    type="button"
-                    className={`gap-item${i === activeProblem ? ' active' : ''}`}
-                    onClick={() => setActiveProblem(i)}
-                  >
-                    <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                    <h4>{p.title}</h4>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <DiagnosisSheet />
           </div>
         </section>
 
-        {/* ============================== SERVICIOS ============================== */}
-        <section className="servicios sec-pad" id="servicios">
+        {/* ============================== PROBLEMAS Y SERVICIOS ============================== */}
+        <section className="sec-pad" id="servicios">
           <div className="wrap">
-            <div className="sec-head">
-              <span className="kicker reveal"><span className="idx">02</span><span className="tick" /> Servicios</span>
-              <h2 className="title reveal d1">Cuatro frentes para cerrar la brecha entre <em>tráfico y venta.</em></h2>
+            <h2>Cuatro problemas de tienda y cómo los trabajamos</h2>
+            <ul className="work">
+              {work.map((w) => (
+                <li key={w.service}>
+                  <div>
+                    <h3>{w.problem}</h3>
+                    <p>{w.detail}</p>
+                  </div>
+                  <div>
+                    <p className="service">{w.service}</p>
+                    <p>{w.answer}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ============================== EQUIPO ============================== */}
+        <section className="equipo sec-pad" id="porque">
+          <div className="wrap equipo-grid">
+            <div>
+              <h2>Javi y Yeray han dirigido tiendas como la tuya</h2>
+              <p className="lede">Son quienes van a tu tienda y trabajan con tu equipo. Se quedan hasta que el cambio funciona sin ellos.</p>
             </div>
-            <div className="svc-grid">
-              {services.map((svc, i) => (
-                <article key={svc.title} className={`svc reveal${i % 2 ? ' d1' : ''}`}>
-                  <div className="svc-top">
-                    <span className="svc-n">{svc.n}</span>
-                    <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{svc.icon}</svg>
-                  </div>
-                  <h3>{svc.title}</h3>
-                  <p>{svc.description}</p>
-                  <div className="tags">
-                    {svc.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}
-                  </div>
-                </article>
+            <div className="team">
+              {team.map((p) => (
+                <figure key={p.name}>
+                  <Image src={p.photo} alt={`Retrato de ${p.name}`} width={800} height={1000} sizes="(max-width: 960px) 45vw, 330px" />
+                  <figcaption>
+                    <h3>{p.name}</h3>
+                    <p>{p.path}</p>
+                    <p className="team-brands">{p.brands}</p>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ============================== POR QUÉ LTT ============================== */}
-        <section className="porque sec-pad" id="porque">
-          <div className="wrap">
-            <div className="sec-head">
-              <span className="kicker reveal"><span className="idx">03</span><span className="tick" /> Por qué LTT</span>
-            </div>
-            <div className="body">
-              <div className="reveal">
-                <p className="porque-quote">30 años <span className="hl">dirigiendo</span> tiendas. <span className="nl">No nos quedamos en el documento — entramos al barro.</span></p>
-                <p className="porque-sign">LTT Consulting · brazo profesional de La Trastienda</p>
-              </div>
-              <div className="reasons">
-                {reasons.map((reason, i) => (
-                  <div key={reason.title} className={`reason reveal d${i + 1}`}>
-                    <span className="mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{reason.icon}</svg></span>
-                    <div>
-                      <h4>{reason.title}</h4>
-                      <p>{reason.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ============================== CONTACTO ============================== */}
-        <section className="contacto sec-pad" id="contacto">
+        <section className="sec-pad" id="contacto">
           <div className="wrap contacto-grid">
-            <div className="reveal">
-              <span className="kicker"><span className="idx">04</span><span className="tick" /> Contacto</span>
-              <h2 className="title" style={{ marginTop: 22, marginBottom: 18 }}>Solicita tu <em>diagnóstico gratuito.</em></h2>
-              <p className="lede">Cuéntanos tu tienda o red de tiendas y agendamos una reunión sin compromiso.</p>
+            <div>
+              <h2>Pide tu diagnóstico gratuito</h2>
+              <ol className="steps">
+                {steps.map((s, i) => (
+                  <li key={s.title}>
+                    <span className="step-n">{i + 1}</span>
+                    <div>
+                      <h3>{s.title}</h3>
+                      <p>{s.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <div className="reveal d1">
-              <LttContactForm />
-            </div>
+            <LttContactForm idPrefix="contacto" />
           </div>
         </section>
 
         {/* ============================== FOOTER ============================== */}
         <footer className="site">
-          <div className="wrap">
-            <div className="foot-grid">
-              <div className="foot-brand">
-                <span className="lockup" style={{ ['--s' as string]: '30px' }}>
-                  <span className="mark">LTT</span>
-                  <span className="bar" />
-                  <span className="sub">Consulting</span>
-                </span>
-                <p className="foot-endorse">Una división de <a href="/">La Trastienda</a><br />Consultoría retail profesional</p>
-              </div>
-              <div className="foot-col">
-                <h5>Servicios</h5>
-                <a href="#servicios">Optimización comercial</a>
-                <a href="#servicios">Formación de equipos</a>
-                <a href="#servicios">Mando intermedio</a>
-                <a href="#servicios">Onboarding</a>
-              </div>
-              <div className="foot-col">
-                <h5>Contacto</h5>
-                <a href="#contacto">Solicitar diagnóstico</a>
-                <p>Visita sobre el terreno</p>
-              </div>
+          <div className="wrap foot">
+            <div>
+              <span className="lockup" style={{ ['--s' as string]: '26px' }}>
+                <span className="mark">LTT</span>
+                <span className="bar" />
+                <span className="sub">Consulting</span>
+              </span>
+              <p>La consultoría retail de <a href="/">La Trastienda</a>. © 2026</p>
             </div>
-            <div className="foot-base">
-              <p>© 2026 La Trastienda · LTT Consulting</p>
-              <p>Criterio de tienda, no de manual</p>
+            <div className="foot-links">
+              <a href="/privacidad">Privacidad</a>
+              <a href="/cookies">Cookies</a>
+              <a href="/aviso-legal">Aviso legal</a>
+              <ManageCookiesButton className="foot-btn" />
             </div>
           </div>
         </footer>

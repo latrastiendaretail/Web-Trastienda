@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { markModuleComplete } from '@/app/actions/progress'
 import { ProgressDial } from '@/components/campus/academia/icons'
-import { getConsent, setConsent, CONSENT_EVENT } from '@/lib/consent'
+import { hasVideoConsent, grantVideoConsent, CONSENT_EVENT } from '@/lib/consent'
 import { loadYTApi, type YTPlayer } from '@/lib/youtube'
 
 export type SlideItem =
@@ -23,7 +23,7 @@ function VideoSlide({ videoId, title }: { videoId: string; title: string }) {
   const [consentGiven, setConsentGiven] = useState(false)
 
   useEffect(() => {
-    function sync() { setConsentGiven(getConsent() === 'all') }
+    function sync() { setConsentGiven(hasVideoConsent()) }
     sync()
     window.addEventListener(CONSENT_EVENT, sync)
     window.addEventListener('storage', sync)
@@ -60,7 +60,7 @@ function VideoSlide({ videoId, title }: { videoId: string; title: string }) {
         </p>
         <button
           onClick={() => {
-            setConsent('all')
+            grantVideoConsent()
             setConsentGiven(true)
           }}
           className="font-sans text-[15px] font-medium text-tinta bg-acento hover:bg-acento-soft transition-colors duration-200 px-6 min-h-[44px] cursor-pointer"

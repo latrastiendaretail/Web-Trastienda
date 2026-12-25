@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import InscripcionPageClient from './InscripcionPageClient'
 
 export const metadata: Metadata = {
-  title: 'Apúntate al campus — Lista de espera',
+  title: 'Curso de KPIs para retail: lista de espera',
   description:
-    'Únete a la lista de espera del campus de La Trastienda y recibe un aviso en cuanto abran las próximas plazas de formación en retail.',
+    'Curso online de KPIs para managers y store managers de retail: ventas, tráfico, conversión, cesta media y UPT. Apúntate y te avisamos cuando abra.',
   alternates: { canonical: '/inscripcion' },
 }
 

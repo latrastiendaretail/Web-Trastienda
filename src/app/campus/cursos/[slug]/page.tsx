@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import { createServiceClient } from '@/lib/supabase/service'
@@ -20,6 +21,21 @@ function formatMonthYear(dateStr: string | null): string {
   if (!dateStr) return '—'
   const [year, month] = dateStr.split('-').map(Number)
   return `${MONTHS_ES[(month ?? 1) - 1]} ${year}`
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const { data } = await createServiceClient()
+    .from('courses')
+    .select('title, tagline, description')
+    .eq('slug', slug)
+    .maybeSingle()
+  if (!data) return {}
+  return {
+    title: data.title,
+    description: data.tagline ?? data.description ?? undefined,
+    alternates: { canonical: `/campus/cursos/${slug}` },
+  }
 }
 
 export default async function CoursePage({ params }: Props) {

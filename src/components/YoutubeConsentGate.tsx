@@ -34,6 +34,7 @@ export default function YoutubeConsentGate({ videoId, title, thumbnail, classNam
         <img
           src={thumbSrc}
           alt={title}
+          loading="lazy"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 flex items-center justify-center bg-tinta/30 group-hover:bg-tinta/15 transition-colors duration-300">

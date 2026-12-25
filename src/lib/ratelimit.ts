@@ -9,6 +9,8 @@ import { createMemoryLimit } from '@/lib/memory-limit'
 const redis = new Redis({
   url: env('KV_REST_API_URL')!,
   token: env('KV_REST_API_TOKEN')!,
+  // Por defecto reintenta 5 veces (varios segundos): el visitante esperaría con el formulario enviado
+  retry: { retries: 1, backoff: () => 150 },
 })
 
 // Sliding window: cuota compartida entre todas las instancias serverless,

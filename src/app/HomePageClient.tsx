@@ -5,6 +5,8 @@ import Image from 'next/image'
 import { getCalApi } from '@calcom/embed-react'
 import YoutubeConsentGate from '@/components/YoutubeConsentGate'
 import ManageCookiesButton from '@/components/ManageCookiesButton'
+import PrivacyNote from '@/components/PrivacyNote'
+import { getCampaign, trackLead } from '@/lib/tracking'
 import { submitContact, type ContactResult } from '@/app/actions/contact'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -141,28 +143,28 @@ const podcasts = [
     episode: '01',
     title: 'De vendedor a Business Manager',
     guest: 'con Iván Alcántara',
-    thumbnail: '/images/Podcast/miniatura-ivan-alcantara.png',
+    thumbnail: '/images/Podcast/miniatura-ivan-alcantara.webp',
   },
   {
     videoId: 'QD3x4ZIEeOs',
     episode: '02',
     title: 'De vendedor a Responsable de Talento',
     guest: 'con Manuel del Barrio',
-    thumbnail: '/images/Podcast/miniatura-manuel-del-barrio.png',
+    thumbnail: '/images/Podcast/miniatura-manuel-del-barrio.webp',
   },
   {
     videoId: 'VibCuRyc3Do',
     episode: '03',
     title: 'De vendedor a Área Manager',
     guest: 'con Alex Vila',
-    thumbnail: '/images/Podcast/miniatura-alex-villa.png',
+    thumbnail: '/images/Podcast/miniatura-alex-villa.webp',
   },
   {
     videoId: 'i2AoZUiRluU',
     episode: '04',
     title: 'Conociendo al entrevistador',
     guest: 'con Javier Ramos',
-    thumbnail: '/images/Podcast/miniatura-javier-ramos.png',
+    thumbnail: '/images/Podcast/miniatura-javier-ramos.webp',
   },
 ]
 
@@ -182,9 +184,11 @@ function ContactForm() {
     if (isPending) return
     const fd = new FormData(e.currentTarget)
     if (audience) fd.set('audience', audience)
+    fd.set('campaign', getCampaign())
     startTransition(async () => {
       const result: ContactResult = await submitContact(fd)
       if (result.success) {
+        trackLead('contacto')
         setStatus('success')
         formRef.current?.reset()
         setAudience(null)
@@ -222,7 +226,7 @@ function ContactForm() {
       <input type="text" name="website" className="hidden" tabIndex={-1} aria-hidden="true" />
 
       <div>
-        <label className="block font-mono text-[10px] text-cuero uppercase tracking-[0.1em] mb-3">
+        <label className="block font-sans text-[14px] text-tinta/75 mb-3">
           Soy...
         </label>
         <div className="flex gap-2">
@@ -237,7 +241,7 @@ function ContactForm() {
               key={a.id}
               type="button"
               onClick={() => setAudience(a.id)}
-              className={`btn flex-1 font-mono text-[10px] uppercase tracking-[0.08em] border py-3 cursor-pointer min-h-[44px] ${
+              className={`btn flex-1 font-sans text-[14px] border py-3 cursor-pointer min-h-[44px] ${
                 audience === a.id
                   ? 'bg-tinta text-papel border-tinta'
                   : 'text-tinta border-lino hover:border-tinta'
@@ -253,7 +257,7 @@ function ContactForm() {
         <div>
           <label
             htmlFor="name"
-            className="block font-mono text-[10px] text-cuero uppercase tracking-[0.1em] mb-2"
+            className="block font-sans text-[14px] text-tinta/75 mb-2"
           >
             Nombre
           </label>
@@ -263,14 +267,14 @@ function ContactForm() {
             type="text"
             required
             autoComplete="name"
-            className="w-full border-b border-lino bg-transparent pb-3 font-sans text-base text-tinta placeholder:text-lino focus:border-tinta focus:outline-none transition-colors duration-200"
+            className="w-full border-b border-lino bg-transparent pb-3 font-sans text-base text-tinta placeholder:text-cuero/70 focus:border-tinta focus:outline-none transition-colors duration-200"
             placeholder="Tu nombre"
           />
         </div>
         <div>
           <label
             htmlFor="email"
-            className="block font-mono text-[10px] text-cuero uppercase tracking-[0.1em] mb-2"
+            className="block font-sans text-[14px] text-tinta/75 mb-2"
           >
             Email
           </label>
@@ -280,14 +284,14 @@ function ContactForm() {
             type="email"
             required
             autoComplete="email"
-            className="w-full border-b border-lino bg-transparent pb-3 font-sans text-base text-tinta placeholder:text-lino focus:border-tinta focus:outline-none transition-colors duration-200"
+            className="w-full border-b border-lino bg-transparent pb-3 font-sans text-base text-tinta placeholder:text-cuero/70 focus:border-tinta focus:outline-none transition-colors duration-200"
             placeholder="tu@email.com"
           />
         </div>
         <div>
           <label
             htmlFor="message"
-            className="block font-mono text-[10px] text-cuero uppercase tracking-[0.1em] mb-2"
+            className="block font-sans text-[14px] text-tinta/75 mb-2"
           >
             Mensaje
           </label>
@@ -296,14 +300,14 @@ function ContactForm() {
             name="message"
             rows={4}
             required
-            className="w-full border-b border-lino bg-transparent pb-3 font-sans text-base text-tinta placeholder:text-lino focus:border-tinta focus:outline-none transition-colors duration-200 resize-none"
+            className="w-full border-b border-lino bg-transparent pb-3 font-sans text-base text-tinta placeholder:text-cuero/70 focus:border-tinta focus:outline-none transition-colors duration-200 resize-none"
             placeholder="¿En qué podemos ayudarte?"
           />
         </div>
       </div>
 
       {status === 'error' && (
-        <p role="alert" className="font-mono text-[10px] text-red-700 tracking-[0.06em]">
+        <p role="alert" className="font-sans text-[14px] text-red-700">
           {errorMsg}
         </p>
       )}
@@ -322,6 +326,7 @@ function ContactForm() {
           )}
         </span>
       </button>
+      <PrivacyNote purpose="para responder a tu mensaje" className="text-tinta/70" />
     </form>
   )
 }
@@ -578,21 +583,21 @@ export default function HomePageClient() {
               {/* CTAs */}
               <div className="anim-hero-4 flex flex-col sm:flex-row gap-3 mb-10 md:mb-16">
                 <a
-                  href="#programas"
+                  href="/ltt-consulting"
                   className="btn group w-full sm:w-auto inline-flex items-center justify-center gap-2 font-sans text-[11px] font-medium text-tinta bg-acento px-8 min-h-[48px] uppercase tracking-[0.08em] hover:bg-tinta hover:text-papel cursor-pointer"
                 >
                   Soy empresa
                   <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                 </a>
                 <a
-                  href="#programas"
+                  href="#campus"
                   className="btn group w-full sm:w-auto inline-flex items-center justify-center gap-2 font-sans text-[11px] font-medium text-tinta border border-tinta px-8 min-h-[48px] uppercase tracking-[0.08em] hover:bg-tinta hover:text-papel cursor-pointer"
                 >
                   Quiero formarme
                   <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                 </a>
                 <a
-                  href="#programas"
+                  href="#instituciones"
                   className="btn group w-full sm:w-auto inline-flex items-center justify-center gap-2 font-sans text-[11px] font-medium text-cuero border border-lino px-8 min-h-[48px] uppercase tracking-[0.08em] hover:border-tinta hover:text-tinta cursor-pointer"
                 >
                   Soy institución
@@ -767,7 +772,7 @@ export default function HomePageClient() {
                 ))}
               </ul>
               <a
-                href="#que-hacemos"
+                href="/ltt-consulting"
                 className="btn inline-flex items-center gap-2 self-start font-sans text-[11px] font-medium text-papel uppercase tracking-[0.08em] border border-papel/30 px-6 min-h-[44px] cursor-pointer"
               >
                 Ver método →
@@ -883,7 +888,7 @@ export default function HomePageClient() {
                 ))}
               </ul>
               <a
-                href="#que-hacemos"
+                href="/ltt-consulting"
                 className="btn group/btn inline-flex items-center gap-2 self-start font-sans text-[11px] font-medium text-papel uppercase tracking-[0.08em] border border-papel/30 px-6 min-h-[44px] hover:bg-acento hover:text-tinta hover:border-acento cursor-pointer"
               >
                 Ver método

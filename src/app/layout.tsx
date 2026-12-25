@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import { ClerkProvider } from '@clerk/nextjs'
 import CookieConsent from '@/components/CookieConsent'
+import GoogleTag from '@/components/GoogleTag'
 import LinkedInInsightTag from '@/components/LinkedInInsightTag'
 import PostHogProvider from '@/components/PostHogProvider'
 import { Analytics } from '@vercel/analytics/react'
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
     locale: 'es_ES',
     images: [
       {
-        url: '/images/Logos/imagotipov2.png',
+        url: '/images/og.png',
         width: 1200,
         height: 630,
         alt: 'La Trastienda',
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'La Trastienda — Retail con propósito',
     description: SITE_DESCRIPTION,
-    images: ['/images/Logos/imagotipov2.png'],
+    images: ['/images/og.png'],
   },
 }
 
@@ -116,6 +117,7 @@ export default function RootLayout({
             {children}
           </PostHogProvider>
           <CookieConsent />
+          <GoogleTag />
           <LinkedInInsightTag />
           <Analytics />
         </body>
