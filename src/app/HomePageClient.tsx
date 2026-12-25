@@ -98,7 +98,7 @@ const founders = [
     name: 'David',
     role: 'Tecnología & Identidad Visual',
     description:
-      'Mi trayectoria en retail me dio una visión de lo que el sector necesita de verdad. En La Trastienda llevo la identidad visual y la parte tecnológica — me encargo de que el proyecto tenga una presencia coherente, cuidada y que funcione.',
+      'Mi trayectoria en retail me hizo entender bien, desde abajo, los pequeños grandes problemas de este sector, y me dio una visión de lo que necesita de verdad. En La Trastienda llevo la identidad visual y la parte tecnológica — me encargo de que el proyecto tenga una presencia coherente, cuidada y que funcione.',
     photo: '/images/PerfilDavid.jpg',
   },
 ]
