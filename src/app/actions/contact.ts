@@ -32,6 +32,9 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   const phone    = oneLine((formData.get('phone') as string | null) ?? '').slice(0, 30)
   const stores   = oneLine((formData.get('stores') as string | null) ?? '').slice(0, 30)
   const campaign = oneLine((formData.get('campaign') as string | null) ?? '').slice(0, 200)
+  const clickType = (formData.get('ad_click_type') as string | null) ?? ''
+  const clickId   = (formData.get('ad_click_id') as string | null) ?? ''
+  const hasClick  = ['gclid', 'gbraid', 'wbraid'].includes(clickType) && /^[\w.-]{1,200}$/.test(clickId)
   const audienceRaw = oneLine((formData.get('audience') as string | null) ?? '')
 
   const ALLOWED_AUDIENCES = [
@@ -47,7 +50,7 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   if (!message)               return { success: false, error: 'El mensaje es obligatorio' }
   if (message.length < 5)     return { success: false, error: 'El mensaje es demasiado corto' }
 
-  const data = { name, email, phone, stores, audience, message, campaign }
+  const data = { name, email, phone, stores, audience, message, campaign, adClick: hasClick ? { type: clickType, id: clickId } : null }
   // Dos vías independientes: basta con que una funcione para no perder el contacto
   const [saved, sent] = await Promise.all([saveMessage(data), sendNotice(data)])
 
@@ -66,15 +69,17 @@ type ContactData = {
   audience: string
   message: string
   campaign: string
+  adClick: { type: string; id: string } | null
 }
 
-async function saveMessage(d: ContactData): Promise<boolean> {
+async function saveMessage({ adClick, ...d }: ContactData): Promise<boolean> {
   try {
     const { error } = await createServiceClient().from('contact_messages').insert({
       ...d,
       phone: d.phone || null,
       stores: d.stores || null,
       campaign: d.campaign || null,
+      ...(adClick && { ad_click_type: adClick.type, ad_click_id: adClick.id }),
     })
     if (error) console.error('submitContact: no se guardó el mensaje', error.code, error.message)
     return !error
@@ -107,6 +112,7 @@ async function sendNotice(d: ContactData): Promise<boolean> {
         `Perfil:   ${d.audience}`,
         ...(d.stores ? [`Tiendas:  ${d.stores}`] : []),
         ...(d.campaign ? [`Campaña:  ${d.campaign}`] : []),
+        ...(d.adClick ? ['Origen:   anuncio de Google'] : []),
         '',
         'Mensaje:',
         d.message,

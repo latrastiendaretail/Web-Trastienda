@@ -5,7 +5,7 @@ import Image from 'next/image'
 import PrivacyNote from '@/components/PrivacyNote'
 import ManageCookiesButton from '@/components/ManageCookiesButton'
 import { submitContact } from '@/app/actions/contact'
-import { getCampaign, trackLead } from '@/lib/tracking'
+import { addAdSource, trackLead } from '@/lib/tracking'
 import s from './diagnostico.module.css'
 
 type Variant = 'empresa' | 'tienda'
@@ -79,7 +79,7 @@ function DiagnosisForm({ variant, signs }: { variant: Variant; signs: string[] }
       comment && `Quiere mejorar: ${comment}`,
     ].filter(Boolean).join('\n\n'))
     fd.set('audience', 'empresa')
-    fd.set('campaign', [`diagnostico ${variant}`, getCampaign()].filter(Boolean).join(' / '))
+    addAdSource(fd, `diagnostico ${variant}`)
 
     startTransition(async () => {
       setError('')

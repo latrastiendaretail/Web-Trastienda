@@ -95,6 +95,12 @@ export default function CookiesPage() {
                   '90 días',
                 ],
                 [
+                  'lt_ad_visit (propia, almacenamiento local)',
+                  'Publicidad (con tu consentimiento)',
+                  'Recordar el anuncio de Google desde el que llegaste, para saber qué anuncios acaban en contacto.',
+                  '90 días',
+                ],
+                [
                   'LinkedIn Insight Tag',
                   'Publicidad (con tu consentimiento)',
                   'Medir nuestros anuncios en LinkedIn y mostrártelos en esa red.',

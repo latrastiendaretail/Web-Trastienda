@@ -6,7 +6,7 @@ import { getCalApi } from '@calcom/embed-react'
 import YoutubeConsentGate from '@/components/YoutubeConsentGate'
 import ManageCookiesButton from '@/components/ManageCookiesButton'
 import PrivacyNote from '@/components/PrivacyNote'
-import { getCampaign, trackLead } from '@/lib/tracking'
+import { addAdSource, trackLead } from '@/lib/tracking'
 import { submitContact, type ContactResult } from '@/app/actions/contact'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -184,7 +184,7 @@ function ContactForm() {
     if (isPending) return
     const fd = new FormData(e.currentTarget)
     if (audience) fd.set('audience', audience)
-    fd.set('campaign', getCampaign())
+    addAdSource(fd)
     startTransition(async () => {
       const result: ContactResult = await submitContact(fd)
       if (result.success) {

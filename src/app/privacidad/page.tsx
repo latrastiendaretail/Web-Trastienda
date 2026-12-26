@@ -36,7 +36,7 @@ const Li = ({ children }: { children: React.ReactNode }) => (
 
 export default function PrivacidadPage() {
   return (
-    <LegalLayout title="Política de Privacidad" lastUpdated="Mayo 2026">
+    <LegalLayout title="Política de Privacidad" lastUpdated="Diciembre 2026">
 
       <div className="mb-12 p-6 border border-acento/30 bg-acento/5">
         <p className="font-sans text-[14px] text-tinta/70 leading-relaxed">
@@ -77,6 +77,11 @@ export default function PrivacidadPage() {
             <Li>Nombre, correo electrónico y, si lo indicas, teléfono</Li>
             <Li>Número de tiendas, en las solicitudes de diagnóstico de empresas</Li>
             <Li>Campaña desde la que llegas, si vienes de un anuncio</Li>
+            <Li>
+              Identificador del clic en nuestro anuncio de Google, solo si aceptas las cookies de
+              publicidad. Nos sirve para saber qué anuncios traen clientes, y podemos comunicárselo a
+              Google sin tu nombre ni tus datos de contacto
+            </Li>
             <Li>Tipo de audiencia (Particular, Empresa o Institución)</Li>
             <Li>Contenido del mensaje</Li>
           </ul>
@@ -115,7 +120,11 @@ export default function PrivacidadPage() {
           <ul className="space-y-2">
             <Li>
               Datos técnicos estrictamente necesarios para el funcionamiento del sitio (sesión de
-              autenticación). No utilizamos herramientas de analítica ni publicidad comportamental.
+              autenticación)
+            </Li>
+            <Li>
+              Estadísticas de uso de la web y datos sobre nuestros anuncios, solo si los aceptas en el
+              aviso de cookies
             </Li>
           </ul>
         </SubSection>

@@ -6,7 +6,7 @@ import LttIntroOverlay from './LttIntroOverlay'
 import PrivacyNote from '@/components/PrivacyNote'
 import ManageCookiesButton from '@/components/ManageCookiesButton'
 import { submitContact, type ContactResult } from '@/app/actions/contact'
-import { getCampaign, trackLead } from '@/lib/tracking'
+import { addAdSource, trackLead } from '@/lib/tracking'
 
 const work = [
   {
@@ -99,7 +99,7 @@ function LttContactForm({ idPrefix }: { idPrefix: string }) {
     if (isPending) return
     const fd = new FormData(e.currentTarget)
     fd.set('audience', 'empresa')
-    fd.set('campaign', getCampaign())
+    addAdSource(fd)
     startTransition(async () => {
       const result: ContactResult = await submitContact(fd)
       if (result.success) {

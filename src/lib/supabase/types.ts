@@ -250,6 +250,8 @@ export type Database = {
           audience: string
           message: string
           campaign: string | null
+          ad_click_type: string | null
+          ad_click_id: string | null
           created_at: string
         }
         Insert: {
@@ -260,6 +262,8 @@ export type Database = {
           audience: string
           message: string
           campaign?: string | null
+          ad_click_type?: string | null
+          ad_click_id?: string | null
         }
         Update: Partial<Database['public']['Tables']['contact_messages']['Insert']>
         Relationships: []

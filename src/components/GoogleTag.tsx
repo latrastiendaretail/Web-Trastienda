@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { getConsent, CONSENT_EVENT } from '@/lib/consent'
-import { GA4_ID, GOOGLE_ADS_ID } from '@/lib/tracking'
+import { GA4_ID, GOOGLE_ADS_ID, syncAdVisit } from '@/lib/tracking'
 
 /**
  * Etiqueta de Google (GA4 + Google Ads) con Consent Mode v2 en modo básico:
@@ -24,6 +24,7 @@ export default function GoogleTag() {
     }
 
     function sync() {
+      syncAdVisit()
       const c = getConsent()
       const ids = [c?.analytics ? GA4_ID : null, c?.ads ? GOOGLE_ADS_ID : null].filter(
         (id): id is string => id !== null,
