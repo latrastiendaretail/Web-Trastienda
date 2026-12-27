@@ -7,6 +7,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { baseUrl } from '@/lib/email'
 import { sendAccessEmail } from '@/lib/accessEmail'
 import { NEWSLETTER_CONSENT_TEXT } from '@/lib/legal'
+import { isCourseOnSale } from '@/lib/courseSales'
 
 /** Metadata + opciones comunes a las sesiones de checkout. */
 function checkoutExtras(userId: string, courseId: string, newsletterOptIn: boolean) {
@@ -55,7 +56,7 @@ export async function createCheckoutSession(
     .eq('id', courseId)
     .single()
 
-  if (course?.status !== 'published' || course.price_cents == null || !course.stripe_price_id) {
+  if (!course || !isCourseOnSale(course) || course.price_cents == null || !course.stripe_price_id) {
     throw new Error('Este curso no está disponible para compra')
   }
 
@@ -105,7 +106,7 @@ export async function createEmbeddedCheckoutSession(
     .eq('id', courseId)
     .single()
 
-  if (course?.status !== 'published' || course.price_cents == null || !course.stripe_price_id) {
+  if (!course || !isCourseOnSale(course) || course.price_cents == null || !course.stripe_price_id) {
     throw new Error('Este curso no está disponible para compra')
   }
 

@@ -1,12 +1,7 @@
-'use client'
-
-import { useActionState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { submitLead } from '@/app/actions/leads'
-import PrivacyNote from '@/components/PrivacyNote'
+import WaitlistForm from '@/components/WaitlistForm'
 import ManageCookiesButton from '@/components/ManageCookiesButton'
-import { trackLead } from '@/lib/tracking'
 
 const KPIS = ['Ventas', 'Presupuesto', 'N-1', 'Tráfico', 'Conversión', 'Cesta media', 'UPT']
 
@@ -22,18 +17,7 @@ const MANUALES = [
   { src: '/images/campus/manual-kpi-01.webp', className: '-rotate-[3deg]' },
 ]
 
-type Result = Awaited<ReturnType<typeof submitLead>> | undefined
-
 export default function InscripcionPageClient() {
-  const [result, action, isPending] = useActionState(
-    async (_prev: Result, formData: FormData): Promise<Result> => {
-      const res = await submitLead(formData)
-      if (res.success) trackLead('lista_espera')
-      return res
-    },
-    undefined,
-  )
-
   return (
     <div className="min-h-screen flex flex-col bg-papel">
       <header className="border-b border-lino">
@@ -59,42 +43,7 @@ export default function InscripcionPageClient() {
               Déjanos tu email y te avisamos el primer día.
             </p>
 
-            {result?.success ? (
-              <div role="status" className="border border-lino bg-blanco p-6 max-w-[480px]">
-                <p className="font-display text-2xl text-tinta mb-1">Estás en la lista</p>
-                <p className="font-sans text-base text-tinta/75">Te escribiremos en cuanto abra la inscripción.</p>
-              </div>
-            ) : (
-              <form action={action} className="max-w-[480px]">
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-                <label htmlFor="email" className="block font-sans text-[15px] font-medium text-tinta mb-2">
-                  Tu email
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    maxLength={254}
-                    placeholder="tu@email.com"
-                    className="flex-1 min-w-0 border border-cuero/60 bg-blanco px-4 min-h-[50px] font-sans text-base text-tinta placeholder:text-cuero focus:border-tinta focus:outline-none focus:ring-1 focus:ring-tinta"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isPending}
-                    className="btn font-sans text-[15px] font-medium text-papel bg-tinta hover:bg-acento hover:text-tinta px-6 min-h-[50px] cursor-pointer disabled:opacity-50"
-                  >
-                    {isPending ? 'Enviando…' : 'Avísame'}
-                  </button>
-                </div>
-                {result && !result.success && (
-                  <p role="alert" className="mt-3 font-sans text-[15px] text-red-700">{result.error}</p>
-                )}
-                <PrivacyNote purpose="solo para avisarte de la apertura del curso" className="mt-4 text-tinta/70" />
-              </form>
-            )}
+            <WaitlistForm />
           </div>
 
           <div aria-hidden="true" className="relative w-[58%] max-w-[300px] aspect-[210/297] mb-6 lg:mb-0">

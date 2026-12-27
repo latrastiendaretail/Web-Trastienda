@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import CertificateCTA from '@/components/campus/CertificateCTA'
 import BuyButton from '@/components/campus/BuyButton'
+import { COURSE_LANDINGS, formatPrice, isCourseOnSale } from '@/lib/courseSales'
 import { ProgressDial, Icon } from '@/components/campus/academia/icons'
 
 interface Props {
@@ -60,7 +61,8 @@ export default async function CoursePage({ params }: Props) {
 
   const modules = rawModules ?? []
   const mainModuleCount = modules.filter((m) => !m.is_bonus).length
-  const isComingSoon = course.status === 'coming_soon'
+  const isComingSoon = course.status === 'coming_soon' && !isCourseOnSale(course)
+  const landing = COURSE_LANDINGS[course.slug]
   const features = (course.features as CourseFeature[] | null) ?? []
   const emailSubject = encodeURIComponent(`Interés en ${course.title}`)
 
@@ -200,7 +202,7 @@ export default async function CoursePage({ params }: Props) {
             <p className="font-sans text-[17px] font-medium text-tinta">
               {course.price_cents === 0
                 ? 'Gratis'
-                : (course.price_cents! / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 })}
+                : formatPrice(course.price_cents!)}
             </p>
             <p className="font-sans text-[15px] text-tinta/65 mt-0.5">Pago único, acceso de por vida. Inicia sesión para continuar.</p>
           </div>
@@ -289,11 +291,15 @@ export default async function CoursePage({ params }: Props) {
       {isComingSoon && (
         <div className="border border-lino bg-blanco p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
-            <p className="font-sans text-[17px] font-medium text-tinta">¿Te interesa este curso?</p>
-            <p className="font-sans text-[15px] text-tinta/65 mt-0.5">Plazas limitadas. Escríbenos y te avisamos.</p>
+            <p className="font-sans text-[17px] font-medium text-tinta">
+              {landing && course.price_cents ? `Próximamente, ${formatPrice(course.price_cents)}` : '¿Te interesa este curso?'}
+            </p>
+            <p className="font-sans text-[15px] text-tinta/65 mt-0.5">
+              {landing ? 'Déjanos tu email y te avisamos el primer día.' : 'Plazas limitadas. Escríbenos y te avisamos.'}
+            </p>
           </div>
-          <a href={`mailto:latrastienda.retail@gmail.com?subject=${emailSubject}`} className={ctaBtn}>
-            Más información
+          <a href={landing ? `${landing}#precio` : `mailto:latrastienda.retail@gmail.com?subject=${emailSubject}`} className={ctaBtn}>
+            {landing ? 'Avísame' : 'Más información'}
           </a>
         </div>
       )}

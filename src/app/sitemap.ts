@@ -8,6 +8,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: `${BASE_URL}/ltt-consulting`, changeFrequency: 'monthly', priority: 0.8 },
   { url: `${BASE_URL}/diagnostico`, changeFrequency: 'monthly', priority: 0.8 },
   { url: `${BASE_URL}/formacion-empresas`, changeFrequency: 'monthly', priority: 0.8 },
+  { url: `${BASE_URL}/curso-kpi`, changeFrequency: 'monthly', priority: 0.8 },
   { url: `${BASE_URL}/blog`, changeFrequency: 'daily', priority: 0.7 },
   { url: `${BASE_URL}/inscripcion`, changeFrequency: 'monthly', priority: 0.6 },
   { url: `${BASE_URL}/aviso-legal`, changeFrequency: 'yearly', priority: 0.2 },
