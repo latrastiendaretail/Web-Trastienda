@@ -48,7 +48,7 @@ const INCLUDES = [
   'Un vídeo por KPI, más la introducción',
   'Siete manuales en PDF, para leer o imprimir',
   'Siete fichas para rellenar con los datos de tu tienda',
-  'Certificado de participación al terminar',
+  'Certificado con tu nombre al terminar',
   'Online y a tu ritmo, también desde el móvil',
 ]
 
@@ -67,7 +67,7 @@ const TEAM = [
 const FAQS = [
   { q: '¿Necesito saber de Excel o de estadística?', a: 'No. Si sabes leer el ticket de cierre de tu tienda, puedes hacer el curso.' },
   { q: '¿Sirve para cualquier tipo de tienda?', a: 'Sí. Moda, librería, tecnología, alimentación, óptica… Los KPI son los mismos.' },
-  { q: '¿Hay certificado?', a: 'Sí, un certificado de participación de La Trastienda. No es un título oficial.' },
+  { q: '¿Hay certificado?', a: 'Sí. Al completar el curso recibes un certificado con tu nombre. Puedes descargarlo en PDF para tu CV o añadirlo a tu perfil de LinkedIn.' },
   { q: '¿Cuánto tiempo tengo para hacerlo?', a: 'El que necesites. El acceso no caduca.' },
 ]
 
