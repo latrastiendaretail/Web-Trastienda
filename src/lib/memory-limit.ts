@@ -1,6 +1,6 @@
 /**
  * Límite en memoria por ventana deslizante. Cada instancia serverless cuenta por
- * separado, así que solo sirve de respaldo cuando Redis no responde.
+ * separado, así que solo sirve de respaldo cuando la base de datos no responde.
  */
 export function createMemoryLimit(max: number, windowMs: number) {
   const hits = new Map<string, number[]>()

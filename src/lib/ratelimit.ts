@@ -1,46 +1,41 @@
-import { Ratelimit } from '@upstash/ratelimit'
-import { Redis } from '@upstash/redis'
+import { createHmac } from 'node:crypto'
 import { env } from '@/lib/env'
 import { createMemoryLimit } from '@/lib/memory-limit'
+import { createServiceClient } from '@/lib/supabase/service'
 
-// Redis compartido vía integración Upstash (Vercel Marketplace).
-// La integración usa el prefijo KV_ (no UPSTASH_), así que Redis.fromEnv()
-// no sirve aquí — hay que pasar las credenciales explícitas.
-const redis = new Redis({
-  url: env('KV_REST_API_URL')!,
-  token: env('KV_REST_API_TOKEN')!,
-  // Por defecto reintenta 5 veces (varios segundos): el visitante esperaría con el formulario enviado
-  retry: { retries: 1, backoff: () => 150 },
-})
+const WINDOW_SECONDS = 60 * 60
 
-// Sliding window: cuota compartida entre todas las instancias serverless,
-// con un respaldo en memoria por si Redis no responde.
+// Cuota compartida entre todas las instancias (función check_rate_limit, migración 022),
+// con un respaldo en memoria por si la base de datos no responde.
 function createLimiter(max: number, prefix: string) {
-  return {
-    remote: new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(max, '1 h'),
-      prefix,
-      analytics: true,
-    }),
-    local: createMemoryLimit(max, 60 * 60 * 1000),
-  }
+  return { max, prefix, local: createMemoryLimit(max, WINDOW_SECONDS * 1000) }
 }
 
-export const contactRatelimit = createLimiter(3, 'ratelimit:contact')
-export const leadsRatelimit = createLimiter(5, 'ratelimit:leads')
+export const contactRatelimit = createLimiter(3, 'contact')
+export const leadsRatelimit = createLimiter(5, 'leads')
+
+// La IP es un dato personal: se guarda solo su HMAC
+function hashKey(key: string): string {
+  return createHmac('sha256', env('SUPABASE_SERVICE_ROLE_KEY')!).update(key).digest('hex')
+}
 
 /**
- * Comprueba el límite. Si Redis no responde (base borrada, red, credenciales), usa
- * el contador en memoria en vez de romper el formulario o dejarlo sin límite.
+ * Comprueba el límite y cuenta el envío. Si la base de datos falla o tarda, usa el
+ * contador en memoria en vez de romper el formulario o dejarlo sin límite.
  */
 export async function withinLimit(limiter: ReturnType<typeof createLimiter>, key: string): Promise<boolean> {
   try {
-    const { success, reason } = await limiter.remote.limit(key)
-    // Si Redis tarda demasiado, la librería aprueba sin contar
-    return reason === 'timeout' ? limiter.local(key) : success
+    const { data, error } = await createServiceClient()
+      .rpc('check_rate_limit', {
+        p_key: `${limiter.prefix}:${hashKey(key)}`,
+        p_max: limiter.max,
+        p_window_seconds: WINDOW_SECONDS,
+      })
+      .abortSignal(AbortSignal.timeout(2000))
+    if (error) throw new Error(error.message)
+    return data
   } catch (err) {
-    console.error('[ratelimit] Redis no disponible, límite en memoria', err)
+    console.error('[ratelimit] Supabase no disponible, límite en memoria', err)
     return limiter.local(key)
   }
 }

@@ -240,6 +240,12 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['posts']['Insert']>
         Relationships: []
       }
+      rate_limits: {
+        Row: { key: string; hits: string[]; expires_at: string }
+        Insert: { key: string; hits?: string[]; expires_at: string }
+        Update: Partial<Database['public']['Tables']['rate_limits']['Insert']>
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           id: string
@@ -385,7 +391,12 @@ export type Database = {
       }
     }
     Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
+    Functions: {
+      check_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number }
+        Returns: boolean
+      }
+    }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
   }
